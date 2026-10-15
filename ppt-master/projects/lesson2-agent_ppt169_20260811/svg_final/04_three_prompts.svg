@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-pptx-page-role="content" font-family="Microsoft YaHei, Arial, sans-serif">
+  <rect x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+  <rect id="page-top-bar" data-pptx-role="decoration" x="0" y="0" width="1280" height="8" fill="#2456A6"/>
+
+  <g id="p04-head" data-pptx-bounds="48 80 1184 100">
+    <text x="48" y="112" font-size="20" fill="#6B7280" letter-spacing="2">第二讲 · 认识 Agent 的工作循环</text>
+    <text x="48" y="162" font-size="40" font-weight="bold" fill="#1F2937">Agent 的一次对话，其实是一个循环 ↻</text>
+  </g>
+
+  <g id="p04-inputs" data-pptx-bounds="48 180 1184 110">
+    <g id="in-1">
+      <rect x="48" y="180" width="368" height="100" rx="16" fill="#F2F6FB"/>
+      <!-- icon: tabler-outline/message-chatbot -->
+  <g transform="translate(84, 206) scale(1.66667)" fill="none" stroke="#2456A6" stroke-width="2">
+    <path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12" />
+    <path d="M9.5 9h.01" />
+    <path d="M14.5 9h.01" />
+    <path d="M9.5 13a3.5 3.5 0 0 0 5 0" />
+  </g>
+      <text x="140" y="224" font-size="22" font-weight="bold" fill="#1F2937">① 你的话</text>
+      <text x="140" y="256" font-size="18" fill="#6B7280">你发的需求</text>
+    </g>
+    <g id="in-2">
+      <rect x="456" y="180" width="368" height="100" rx="16" fill="#F2F6FB"/>
+      <!-- icon: tabler-outline/copy -->
+  <g transform="translate(492, 206) scale(1.66667)" fill="none" stroke="#2456A6" stroke-width="2">
+    <path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666" />
+    <path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1" />
+  </g>
+      <text x="548" y="224" font-size="22" font-weight="bold" fill="#1F2937">② 上下文</text>
+      <text x="548" y="256" font-size="18" fill="#6B7280">对话记录</text>
+    </g>
+    <g id="in-3">
+      <rect x="864" y="180" width="368" height="100" rx="16" fill="#DBEAFE"/>
+      <!-- icon: tabler-outline/robot -->
+  <g transform="translate(900, 206) scale(1.66667)" fill="none" stroke="#1D4ED8" stroke-width="2">
+    <path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" />
+    <path d="M12 2v2" />
+    <path d="M9 12v9" />
+    <path d="M15 12v9" />
+    <path d="M5 16l4 -2" />
+    <path d="M15 14l4 2" />
+    <path d="M9 18h6" />
+    <path d="M10 8v.01" />
+    <path d="M14 8v.01" />
+  </g>
+      <text x="956" y="224" font-size="22" font-weight="bold" fill="#1D4ED8">③ 系统提示词</text>
+      <text x="956" y="256" font-size="18" fill="#1E40AF">软件自带</text>
+    </g>
+  </g>
+
+  <g id="p04-arrows-1" data-pptx-bounds="48 280 1184 30">
+    <line x1="232" y1="280" x2="232" y2="302" stroke="#F59E0B" stroke-width="3"/>
+    <polygon points="226,302 238,302 232,314" fill="#F59E0B"/>
+    <line x1="640" y1="280" x2="640" y2="302" stroke="#F59E0B" stroke-width="3"/>
+    <polygon points="634,302 646,302 640,314" fill="#F59E0B"/>
+    <line x1="1048" y1="280" x2="1048" y2="302" stroke="#F59E0B" stroke-width="3"/>
+    <polygon points="1042,302 1054,302 1048,314" fill="#F59E0B"/>
+  </g>
+
+  <g id="p04-model" data-pptx-bounds="48 322 1184 80">
+    <rect x="48" y="322" width="1184" height="76" rx="16" fill="#DBEAFE"/>
+    <!-- icon: tabler-outline/brain -->
+  <g transform="translate(88, 342) scale(1.66667)" fill="none" stroke="#1D4ED8" stroke-width="2">
+    <path d="M15.5 13a3.5 3.5 0 0 0 -3.5 3.5v1a3.5 3.5 0 0 0 7 0v-1.8" />
+    <path d="M8.5 13a3.5 3.5 0 0 1 3.5 3.5v1a3.5 3.5 0 0 1 -7 0v-1.8" />
+    <path d="M17.5 16a3.5 3.5 0 0 0 0 -7h-.5" />
+    <path d="M19 9.3v-2.8a3.5 3.5 0 0 0 -7 0" />
+    <path d="M6.5 16a3.5 3.5 0 0 1 0 -7h.5" />
+    <path d="M5 9.3v-2.8a3.5 3.5 0 0 1 7 0v10" />
+  </g>
+    <text x="148" y="370" font-size="22" font-weight="bold" fill="#1D4ED8">模型：读需求、读上下文、读提示词 → 判断该干什么</text>
+  </g>
+
+  <g id="p04-arrows-2" data-pptx-bounds="630 398 20 62">
+    <line x1="640" y1="398" x2="640" y2="446" stroke="#F59E0B" stroke-width="3"/>
+    <polygon points="634,446 646,446 640,458" fill="#F59E0B"/>
+  </g>
+
+  <g id="p04-tools" data-pptx-bounds="48 466 1184 80">
+    <rect x="48" y="466" width="1184" height="76" rx="16" fill="#F2F6FB"/>
+    <!-- icon: tabler-outline/tool -->
+  <g transform="translate(88, 486) scale(1.66667)" fill="none" stroke="#2456A6" stroke-width="2">
+    <path d="M7 10h3v-3l-3.5 -3.5a6 6 0 0 1 8 8l6 6a2 2 0 0 1 -3 3l-6 -6a6 6 0 0 1 -8 -8l3.5 3.5" />
+  </g>
+    <text x="148" y="514" font-size="22" font-weight="bold" fill="#1F2937">要动手的 → 调用工具执行：写文件、跑命令、查资料…</text>
+  </g>
+
+  <g id="p04-arrows-3" data-pptx-bounds="630 542 20 62">
+    <line x1="640" y1="542" x2="640" y2="590" stroke="#F59E0B" stroke-width="3"/>
+    <polygon points="634,590 646,590 640,602" fill="#F59E0B"/>
+  </g>
+
+  <g id="p04-output" data-pptx-bounds="180 610 920 52">
+    <rect x="180" y="610" width="920" height="48" rx="24" fill="#FEF3C7"/>
+    <text x="640" y="641" font-size="22" font-weight="bold" fill="#B45309" text-anchor="middle">给你结果 —— 然后，下一轮又从头开始 ↻</text>
+  </g>
+
+  <g id="p04-footer" data-pptx-bounds="48 668 1184 36">
+    <text x="48" y="692" font-size="16" fill="#9CA3AF">AI Agent 新手实践课 · 演讲人：小小磐</text>
+    <text x="1232" y="692" font-size="16" fill="#9CA3AF" text-anchor="end">04</text>
+  </g>
+</svg>

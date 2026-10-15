@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-pptx-page-role="content" font-family="Microsoft YaHei, Arial, sans-serif">
+  <rect x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+  <rect id="page-top-bar" data-pptx-role="decoration" x="0" y="0" width="1280" height="8" fill="#2456A6"/>
+
+  <g id="p07-head" data-pptx-bounds="48 80 1184 160">
+    <text x="48" y="112" font-size="20" fill="#6B7280" letter-spacing="2">第一讲 · 拆解工具</text>
+    <text x="48" y="176" font-size="42" font-weight="bold" fill="#1F2937">看一个极简的智能体：「派（Pi）」</text>
+    <text x="48" y="224" font-size="22" fill="#6B7280">为什么拿它举例？因为它极简，只有 4 个工具，最好讲</text>
+  </g>
+
+  <g id="p07-cards" data-pptx-bounds="48 260 1184 320">
+    <g id="t1">
+      <rect x="48" y="260" width="568" height="140" rx="16" fill="#F2F6FB"/>
+      <!-- icon: tabler-outline/pencil -->
+  <g transform="translate(88, 296) scale(2.33333)" fill="none" stroke="#2456A6" stroke-width="2">
+    <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+    <path d="M13.5 6.5l4 4" />
+  </g>
+      <text x="168" y="326" font-size="26" font-weight="bold" fill="#1F2937">✍️ Write（写）</text>
+      <text x="168" y="368" font-size="20" fill="#6B7280">写东西、写代码</text>
+    </g>
+    <g id="t2">
+      <rect x="664" y="260" width="568" height="140" rx="16" fill="#F2F6FB"/>
+      <!-- icon: tabler-outline/book -->
+  <g transform="translate(704, 296) scale(2.33333)" fill="none" stroke="#2456A6" stroke-width="2">
+    <path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0" />
+    <path d="M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0" />
+    <path d="M3 6l0 13" />
+    <path d="M12 6l0 13" />
+    <path d="M21 6l0 13" />
+  </g>
+      <text x="784" y="326" font-size="26" font-weight="bold" fill="#1F2937">📖 Read（读）</text>
+      <text x="784" y="368" font-size="20" fill="#6B7280">读文件</text>
+    </g>
+    <g id="t3">
+      <rect x="48" y="432" width="568" height="140" rx="16" fill="#F2F6FB"/>
+      <!-- icon: tabler-outline/edit -->
+  <g transform="translate(88, 468) scale(2.33333)" fill="none" stroke="#2456A6" stroke-width="2">
+    <path d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1" />
+    <path d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415" />
+    <path d="M16 5l3 3" />
+  </g>
+      <text x="168" y="498" font-size="26" font-weight="bold" fill="#1F2937">✏️ Edit（编辑）</text>
+      <text x="168" y="540" font-size="20" fill="#6B7280">修改文件</text>
+    </g>
+    <g id="t4">
+      <rect x="664" y="432" width="568" height="140" rx="16" fill="#DBEAFE"/>
+      <!-- icon: tabler-outline/terminal -->
+  <g transform="translate(704, 468) scale(2.33333)" fill="none" stroke="#1D4ED8" stroke-width="2">
+    <path d="M5 7l5 5l-5 5" />
+    <path d="M12 19l7 0" />
+  </g>
+      <text x="784" y="498" font-size="26" font-weight="bold" fill="#1D4ED8">💻 Bash（终端命令）</text>
+      <text x="784" y="540" font-size="20" fill="#1D4ED8">执行命令</text>
+    </g>
+  </g>
+
+  <g id="p07-conclusion" data-pptx-bounds="48 600 1184 56">
+    <rect x="48" y="600" width="1184" height="52" rx="26" fill="#FEF3C7"/>
+    <text x="640" y="633" font-size="22" font-weight="bold" fill="#B45309" text-anchor="middle">这 4 个工具，就是它全部的“手脚”</text>
+  </g>
+
+  <g id="p07-footer" data-pptx-bounds="48 668 1184 36">
+    <text x="48" y="692" font-size="16" fill="#9CA3AF">AI Agent 新手实践课 · 演讲人：小小磐</text>
+    <text x="1232" y="692" font-size="16" fill="#9CA3AF" text-anchor="end">07</text>
+  </g>
+</svg>

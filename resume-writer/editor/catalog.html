@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>resume-writer · 模板选择</title>
+<style>
+  body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:#eef1f6;color:#111827}
+  header{background:#fff;border-bottom:1px solid #e5e7eb;padding:12px 20px;position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px}
+  header h1{font-size:16px;margin:0;font-weight:600}
+  header .hint{font-size:12px;color:#6b7280}
+  header .spacer{flex:1}
+  button{background:#111827;color:#fff;border:none;border-radius:6px;padding:8px 16px;font-size:13px;cursor:pointer}
+  button:hover{opacity:.88}
+  #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:20px;padding:24px;max-width:1400px;margin:0 auto}
+  .card{background:#fff;border:2px solid #e5e7eb;border-radius:12px;overflow:hidden;cursor:pointer;transition:border-color .15s,box-shadow .15s;position:relative}
+  .card:hover{border-color:#2563eb;box-shadow:0 8px 24px rgba(0,0,0,.1)}
+  .card.selected{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.25)}
+  .card .title{padding:10px 14px;display:flex;align-items:center;justify-content:space-between}
+  .card .title b{font-size:14px}
+  .card .title .tag{font-size:11px;color:#2563eb;background:#eff6ff;border-radius:99px;padding:2px 10px}
+  .card .frame{background:#d1d5db;padding:12px;display:flex;justify-content:center}
+  .card iframe{width:100%;height:420px;border:none;background:#fff;transform:scale(.52);transform-origin:top left;pointer-events:none}
+  .card .check{position:absolute;top:10px;right:10px;width:26px;height:26px;border-radius:50%;background:#2563eb;color:#fff;display:none;align-items:center;justify-content:center;font-size:14px;font-weight:700}
+  .card.selected .check{display:flex}
+  #pickbar{position:fixed;left:0;right:0;bottom:0;background:#111827;color:#fff;padding:12px 24px;display:flex;align-items:center;gap:14px;z-index:30;box-shadow:0 -6px 20px rgba(0,0,0,.2)}
+  #pickbar .selected-name{font-weight:600}
+  #pickbar .spacer{flex:1}
+  #pickbar button{background:#2563eb}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎨 选择简历模板</h1>
+  <div class="hint">这是 8 套模板的实时渲染预览。点选你喜欢的 → 底部确认。有不确定就点开看。</div>
+  <div class="spacer"></div>
+  <button id="btnHead">📷 头像是照片位，选模板生成时会预留</button>
+</header>
+
+<div id="grid"></div>
+
+<div id="pickbar">
+  <span>当前选择：</span><span id="pickLabel" class="selected-name">未选择</span>
+  <div class="spacer"></div>
+  <button id="btnConfirm" disabled>确认选择模板</button>
+</div>
+
+<script>
+'use strict';
+let selected = null;
+const LABELS = {
+  'ats-single':'ATS 单栏（海投最稳）','modern-sidebar':'现代侧栏','minimal':'极简',
+  'elegant-serif':'衬线优雅','timeline':'时间轴','swiss':'瑞士栅格',
+  'executive':'高管稳重','tech-compact':'Tech 紧凑'
+};
+
+async function loadCatalog(){
+  const res = await fetch('/api/catalog');
+  const { templates } = await res.json();
+  const grid = document.getElementById('grid');
+  grid.innerHTML='';
+  for(const t of templates){
+    const card = document.createElement('div');
+    card.className='card'; card.dataset.id=t.id;
+    card.innerHTML = `<div class="title"><b>${LABELS[t.id]||t.id}</b><span class="tag">${t.has_headshot?'含头像位':''}</span></div>
+      <div class="frame"><iframe loading="lazy" srcdoc=""></iframe></div>
+      <div class="check">✓</div>`;
+    card.addEventListener('click', ()=>selectCard(card));
+    grid.appendChild(card);
+    // 异步渲染模板预览（用示例数据）
+    renderInto(t.id, card.querySelector('iframe'));
+  }
+}
+
+async function renderInto(name, iframe){
+  const res = await fetch('/api/template?name='+encodeURIComponent(name));
+  if(!res.ok) return;
+  let html = await res.text();
+  // 用示例数据填充占位符，让预览可读
+  html = fillSample(html);
+  iframe.srcdoc = html;
+}
+
+function fillSample(html){
+  const bullets=['主导核心交易系统重构，QPS 从 800 提升至 5000，P99 延迟下降 60%。','设计支付链路异步化，日均失败订单从 1200 降至 80。','推动缓存改造，CPU 使用率下降 35%。'];
+  const sample = {
+    name:'张三', email:'zhangsan@example.com', phone:'138-0000-0000', location:'上海',
+    linkedin:false, title_line:'资深后端工程师',
+    education:'<div class="item"><div class="item-head"><span>上海交通大学 · 软件工程</span><span>2016.09-2020.06</span></div><div class="item-sub">本科</div></div>',
+    work:'<div class="item"><div class="item-head"><span>某科技公司 · 高级后端工程师</span><span>2022.03-至今</span></div><ul>'+bullets.map(b=>'<li>'+b+'</li>').join('')+'</ul></div>',
+    project:'<div class="item"><div class="item-head"><span>订单中心查询服务 · 核心开发者</span><span>2021</span></div><ul><li>构建查询服务，支撑日均 800 万次查询，平均响应 35ms。</li></ul></div>',
+    skills:['<p><strong>后端开发：</strong>Java、Spring Boot、MySQL、Redis</p>','<p><strong>云原生：</strong>Kubernetes、Docker</p>']
+  };
+  html = html
+    .replace(/\{\{name\}\}/g,sample.name).replace(/\{\{email\}\}/g,sample.email)
+    .replace(/\{\{phone\}\}/g,sample.phone).replace(/\{\{location\}\}/g,sample.location)
+    .replace(/\{\{linkedin\}\}/g,'').replace(/\{\{title_line\}\}/g,sample.title_line)
+    .replace(/\{\{degree\}\}/g,'').replace(/\{\{gpa\}\}/g,'').replace(/\{\{honors\}\}/g,'')
+    .replace(/\{\{title\}\}/g,'resume-preview');
+  // 循环块
+  html = html.replace(/\{\{#each education\}\}[\s\S]*?\{\{\/each\}\}/g,sample.education);
+  html = html.replace(/\{\{#each work\}\}[\s\S]*?\{\{\/each\}\}/g,sample.work);
+  html = html.replace(/\{\{#each project\}\}[\s\S]*?\{\{\/each\}\}/g,sample.project);
+  html = html.replace(/\{\{#each skills\}\}[\s\S]*?\{\{\/each\}\}/g,sample.skills.map(s=>s).join(''));
+  html = html.replace(/\{\{#each bullets\}\}<li>\{\{this\}\}<\/li>\{\{\/each\}\}/g,'')
+             .replace(/\{\{this\}\}/g,'');
+  // 清掉残留的 {{ }} / each 标签，保证可渲染
+  html = html.replace(/\{\{[#\/]?([\w@.]+)\}\}/g,'');
+  return html;
+}
+
+function selectCard(card){
+  document.querySelectorAll('.card.selected').forEach(c=>c.classList.remove('selected'));
+  card.classList.add('selected');
+  selected = card.dataset.id;
+  document.getElementById('pickLabel').textContent = LABELS[selected]||selected;
+  document.getElementById('btnConfirm').disabled = false;
+}
+
+document.getElementById('btnConfirm').addEventListener('click', ()=>{
+  // 把选择写回 pick.json，AI 可读
+  fetch('/api/pick-template',{method:'POST',headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({template: selected})}).then(()=>{
+    document.getElementById('pickLabel').textContent += '（已记录，可关掉此页）';
+  });
+});
+
+document.getElementById('btnHead').addEventListener('click', ()=>{
+  document.getElementById('btnHead').textContent='✓ 已确认：生成时会预留头像位（有照片贴照片，无则占位框）';
+});
+
+loadCatalog();
+</script>
+</body>
+</html>

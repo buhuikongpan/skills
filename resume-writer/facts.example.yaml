@@ -1,0 +1,94 @@
+# resume-writer 事实稿契约 (facts.yaml / facts.example.yaml)
+# ============================================================
+# 这是每一份简历的唯一事实源。采访和旧简历解析产出的真实素材都汇入这里，
+# 所有生成（母版、各投递版本）只从本文件的【已确认】字段产出。
+#
+# 字段约定：
+#   - 每个事实字段要么是用户亲口确认的内容，要么带 [待确认] 标记。
+#   - 未确认的字段只能留在这里的待确认记录或分析报告中，绝不能写进成稿。
+#   - 数字(metrics)必须能反查来源；无法反查就标注 [无指标] 而不编造。
+#   - 本文件用 UTF-8，建议命名为 resume-facts.yaml 放在用户当前工作目录。
+
+# ---- 1. 个人信息 ----
+personal:
+  name: "张三"                      # 姓名
+  english_name: ""                  # 英文名（可选）
+  phone: ""                         # 电话
+  email: ""
+  location: ""                      # 城市
+  linkedin: ""                      # LinkedIn URL（可选）
+  portrait: ""                      # 照片路径（可选，仅在用户提供时使用）；生成时填入模板 {{headshot}}：有照片用 <img src="...">，无照片用占位框 <div class="photo-wrap placeholder">贴照片(可选)</div>
+  summary_urls: []                  # 作品集/主页（可选）
+
+# ---- 2. 目标岗位（JD 相关）----
+target:
+  role: ""                          # 目标职位，如"后端开发工程师"
+  industry: ""                      # 目标行业
+  jd_text: ""                       # 粘贴的目标JD原文（可选，用于定制）
+  jd_keywords: []                   # 从JD提取的关键词族，用于Skills段排序
+  jd_priority: {}                   # 如 { "高并发系统": "must", "Docker": "preferred" }
+
+# ---- 3. 教育背景 ----
+education:                          # 数组，按时间倒序
+  - school: ""
+    degree: ""                      # 学历：本科/硕士/博士
+    major: ""
+    dates: ""                       # 如 "2016.09-2020.06"
+    gpa: ""                         # 可选
+    honors: []                      # 荣誉/奖学金（真实）
+    coursework: []                  # 与目标岗位相关的主修课程（可选）
+
+# ---- 4. 工作经历 ----
+work:                               # 数组，按时间倒序；在校生可为空，用 project 承担
+  - company: ""
+    title: ""
+    dates: ""
+    location: ""
+    bullets:                        # 每条真实经历
+      - text: "核心交易系统重构，QPS 从 800 提升至 5000"
+        metrics: ["QPS 800->5000"] # 该条涉及的量化数字
+        source: "用户口述 2024-03"   # 来源（采访/材料文件名/页码）
+        confirmed: true             # 用户是否已确认
+        [无指标]                     # 若没有量化，写真实情况，不要编
+      - text: ""
+        metrics: []
+        source: ""
+        confirmed: false
+
+# ---- 5. 项目经历（无工作经历时承担核心）----
+project:                            # 数组
+  - name: ""
+    role: ""
+    dates: ""
+    bullets:
+      - text: ""
+        metrics: []
+        source: ""
+        confirmed: true
+
+# ---- 6. 技能（写入前由用户确认，能力边界要诚实）----
+skills:
+  后端开发: ["Java", "Spring Boot", "MySQL"]   # 分类名: 该分类下的技能
+  云原生: ["Kubernetes", "Docker"]
+  # 若某项技能只在"能学习/能补齐"边界，单独标 [可补齐] 而非硬写精通
+  # 例如: "Photoshop": ["[可补齐] 基础修图"]
+
+# ---- 7. 荣誉与证书（真实）----
+certificates: []
+honors: []
+
+# ---- 8. 附加亮点（JD没提但用户真实有的加分项）----
+additional_highlights: []
+
+# ---- 9. 待确认记录（采访/解析过程中未确认的草稿，绝不能直接用）----
+pending:
+  - what: "某段经历缺具体数字"
+    note: "引导用户补 baseline→delta→timeframe"
+
+# ---- 10. 用户偏好（收尾一次性确认）----
+preferences:
+  sections_order: []                # 五段式顺序，默认个人/教育/工作/项目/技能
+  template: ""                      # 已选模板名（8+套里选一）
+  language: "zh-CN"                 # zh-CN / en
+  page_target: "single"             # single(单页) / double(两页)
+  style_rules: []                   # 用户风格约束，如 ["不用破折号", "量化优先"]

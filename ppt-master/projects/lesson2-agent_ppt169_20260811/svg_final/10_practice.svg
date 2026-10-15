@@ -1,0 +1,72 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-pptx-page-role="content" font-family="Microsoft YaHei, Arial, sans-serif">
+  <rect x="0" y="0" width="1280" height="720" fill="#FFFFFF" />
+  <rect id="page-top-bar" data-pptx-role="decoration" x="0" y="0" width="1280" height="8" fill="#2456A6" />
+
+  <g id="p10-head" data-pptx-bounds="48 80 1184 160">
+    <text x="48" y="112" font-size="20" fill="#6B7280" letter-spacing="2">第二讲 · 过渡</text>
+    <text x="48" y="176" font-size="42" font-weight="bold" fill="#1F2937">接下来：动手实操</text>
+    <text x="48" y="222" font-size="22" fill="#6B7280">刚才讲的是“是什么”，接下来是“怎么用”</text>
+  </g>
+
+  <g id="p10-steps" data-pptx-bounds="48 280 1184 240">
+    <g id="step1">
+      <rect x="48" y="280" width="340" height="200" rx="16" fill="#F2F6FB" />
+      <circle cx="118" cy="330" r="30" fill="#2456A6" />
+      <text x="118" y="341" font-size="26" font-weight="bold" fill="#FFFFFF" text-anchor="middle">1</text>
+      <!-- icon: tabler-outline/terminal -->
+  <g transform="translate(176, 306) scale(1.66667)" fill="none" stroke="#2456A6" stroke-width="2">
+    <path d="M5 7l5 5l-5 5" />
+    <path d="M12 19l7 0" />
+  </g>
+      <text x="88" y="412" font-size="22" font-weight="bold" fill="#1F2937">调出系统提示词</text>
+      <text x="88" y="450" font-size="18" fill="#6B7280">看看 agent 的系统提示词长什么样</text>
+    </g>
+    <!-- icon: tabler-outline/arrow-right -->
+  <g transform="translate(404, 360) scale(1.66667)" fill="none" stroke="#F59E0B" stroke-width="2">
+    <path d="M5 12l14 0" />
+    <path d="M13 18l6 -6" />
+    <path d="M13 6l6 6" />
+  </g>
+    <g id="step2">
+      <rect x="470" y="280" width="340" height="200" rx="16" fill="#F2F6FB" />
+      <circle cx="540" cy="330" r="30" fill="#2456A6" />
+      <text x="540" y="341" font-size="26" font-weight="bold" fill="#FFFFFF" text-anchor="middle">2</text>
+      <!-- icon: tabler-outline/settings -->
+  <g transform="translate(598, 306) scale(1.66667)" fill="none" stroke="#2456A6" stroke-width="2">
+    <path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065" />
+    <path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" />
+  </g>
+      <text x="510" y="412" font-size="22" font-weight="bold" fill="#1F2937">配置全局提示词</text>
+      <text x="510" y="450" font-size="18" fill="#6B7280">清理临时文件 + 自定义规矩</text>
+    </g>
+    <!-- icon: tabler-outline/arrow-right -->
+  <g transform="translate(826, 360) scale(1.66667)" fill="none" stroke="#F59E0B" stroke-width="2">
+    <path d="M5 12l14 0" />
+    <path d="M13 18l6 -6" />
+    <path d="M13 6l6 6" />
+  </g>
+    <g id="step3">
+      <rect x="892" y="280" width="340" height="200" rx="16" fill="#DBEAFE" />
+      <circle cx="962" cy="330" r="30" fill="#F59E0B" />
+      <text x="962" y="341" font-size="26" font-weight="bold" fill="#FFFFFF" text-anchor="middle">3</text>
+      <!-- icon: tabler-outline/circle-check -->
+  <g transform="translate(1020, 306) scale(1.66667)" fill="none" stroke="#1D4ED8" stroke-width="2">
+    <path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
+    <path d="M9 12l2 2l4 -4" />
+  </g>
+      <text x="932" y="412" font-size="22" font-weight="bold" fill="#1D4ED8">测试</text>
+      <text x="932" y="450" font-size="18" fill="#1E40AF">AI 是不是每次都乖乖守规矩</text>
+    </g>
+  </g>
+
+  <g id="p10-note" data-pptx-bounds="180 560 920 52">
+    <rect x="180" y="560" width="920" height="48" rx="24" fill="#FEF3C7" />
+    <text x="640" y="591" font-size="22" font-weight="bold" fill="#B45309" text-anchor="middle">温馨提示：先想清楚“要立什么规矩”，再写进全局提示词</text>
+  </g>
+
+  <g id="p10-footer" data-pptx-bounds="48 668 1184 36">
+    <text x="48" y="692" font-size="16" fill="#9CA3AF">AI Agent 新手实践课 · 演讲人：小小磐</text>
+    <text x="1232" y="692" font-size="16" fill="#9CA3AF" text-anchor="end">10</text>
+  </g>
+</svg>

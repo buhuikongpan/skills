@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-pptx-page-role="content" font-family="Microsoft YaHei, Arial, sans-serif">
+  <rect x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+  <rect id="page-top-bar" data-pptx-role="decoration" x="0" y="0" width="1280" height="8" fill="#2456A6"/>
+
+  <g id="goal-head" data-pptx-bounds="48 80 1184 140">
+    <text x="48" y="112" font-size="20" fill="#6B7280" letter-spacing="2">第二讲 · 教学目标</text>
+    <text x="48" y="172" font-size="42" font-weight="bold" fill="#1F2937">本讲目标</text>
+    <text x="48" y="216" font-size="24" fill="#2456A6" font-weight="bold">让 AI 记住“你是谁、守什么规矩”</text>
+    <line x1="48" y1="236" x2="1232" y2="236" stroke="#E5E7EB" stroke-width="1"/>
+  </g>
+
+  <g id="goal-cards" data-pptx-bounds="48 280 1184 300">
+    <g id="card-1">
+      <rect x="48" y="280" width="368" height="260" rx="16" fill="#F2F6FB"/>
+      <g id="card-1-icon"><use data-icon="tabler-outline/brain" x="112" y="316" width="56" height="56" fill="#2456A6"/></g>
+      <text x="176" y="348" font-size="30" font-weight="bold" fill="#2456A6">01</text>
+      <text x="112" y="412" font-size="26" font-weight="bold" fill="#1F2937">弄懂</text>
+      <text x="112" y="452" font-size="20" fill="#6B7280">模型为什么“知道自己叫 reasonix”</text>
+    </g>
+    <g id="card-2">
+      <rect x="456" y="280" width="368" height="260" rx="16" fill="#F2F6FB"/>
+      <g id="card-2-icon"><use data-icon="tabler-outline/book" x="520" y="316" width="56" height="56" fill="#2456A6"/></g>
+      <text x="584" y="348" font-size="30" font-weight="bold" fill="#2456A6">02</text>
+      <text x="520" y="412" font-size="26" font-weight="bold" fill="#1F2937">分清</text>
+      <text x="520" y="452" font-size="20" fill="#6B7280">系统提示词和全局提示词，谁写的</text>
+    </g>
+    <g id="card-3">
+      <rect x="864" y="280" width="368" height="260" rx="16" fill="#F2F6FB"/>
+      <g id="card-3-icon"><use data-icon="tabler-outline/tool" x="928" y="316" width="56" height="56" fill="#F59E0B"/></g>
+      <text x="992" y="348" font-size="30" font-weight="bold" fill="#F59E0B">03</text>
+      <text x="928" y="412" font-size="26" font-weight="bold" fill="#1F2937">学会</text>
+      <text x="928" y="452" font-size="20" fill="#6B7280">用全局提示词给 AI「立规矩」</text>
+    </g>
+  </g>
+
+  <g id="goal-footer" data-pptx-bounds="48 668 1184 36">
+    <text x="48" y="692" font-size="16" fill="#9CA3AF">AI Agent 新手实践课 · 演讲人：小小磐</text>
+    <text x="1232" y="692" font-size="16" fill="#9CA3AF" text-anchor="end">02</text>
+  </g>
+</svg>

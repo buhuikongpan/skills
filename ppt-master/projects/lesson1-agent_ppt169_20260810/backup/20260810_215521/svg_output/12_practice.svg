@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-pptx-page-role="content" font-family="Microsoft YaHei, Arial, sans-serif">
+  <rect x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+  <rect id="page-top-bar" data-pptx-role="decoration" x="0" y="0" width="1280" height="8" fill="#2456A6"/>
+
+  <g id="p12-head" data-pptx-bounds="48 80 1184 160">
+    <text x="48" y="112" font-size="20" fill="#6B7280" letter-spacing="2">第一讲 · 过渡</text>
+    <text x="48" y="176" font-size="42" font-weight="bold" fill="#1F2937">接下来：动手实操</text>
+    <text x="48" y="224" font-size="22" fill="#6B7280">刚才讲的是“是什么”，接下来是“怎么用”</text>
+  </g>
+
+  <g id="p12-steps" data-pptx-bounds="48 280 1184 240">
+    <g id="step1">
+      <rect x="48" y="280" width="340" height="200" rx="16" fill="#F2F6FB"/>
+      <circle cx="118" cy="330" r="30" fill="#2456A6"/>
+      <text x="118" y="341" font-size="26" font-weight="bold" fill="#FFFFFF" text-anchor="middle">1</text>
+      <text x="88" y="408" font-size="24" font-weight="bold" fill="#1F2937">下载 reasonix</text>
+      <text x="88" y="448" font-size="18" fill="#6B7280">开源，官网直接下载</text>
+    </g>
+    <use data-icon="tabler-outline/arrow-right" x="404" y="360" width="40" height="40" fill="#F59E0B"/>
+    <g id="step2">
+      <rect x="470" y="280" width="340" height="200" rx="16" fill="#F2F6FB"/>
+      <circle cx="540" cy="330" r="30" fill="#2456A6"/>
+      <text x="540" y="341" font-size="26" font-weight="bold" fill="#FFFFFF" text-anchor="middle">2</text>
+      <text x="510" y="408" font-size="24" font-weight="bold" fill="#1F2937">申请 API Key</text>
+      <text x="510" y="448" font-size="18" fill="#6B7280">配置大模型</text>
+    </g>
+    <use data-icon="tabler-outline/arrow-right" x="826" y="360" width="40" height="40" fill="#F59E0B"/>
+    <g id="step3">
+      <rect x="892" y="280" width="340" height="200" rx="16" fill="#DBEAFE"/>
+      <circle cx="962" cy="330" r="30" fill="#F59E0B"/>
+      <text x="962" y="341" font-size="26" font-weight="bold" fill="#FFFFFF" text-anchor="middle">3</text>
+      <text x="932" y="408" font-size="24" font-weight="bold" fill="#1D4ED8">完成！</text>
+      <text x="932" y="448" font-size="18" fill="#1E40AF">拥有自己的第一个智能体</text>
+    </g>
+  </g>
+
+  <g id="p12-note" data-pptx-bounds="180 560 920 52">
+    <rect x="180" y="560" width="920" height="48" rx="24" fill="#FEF3C7"/>
+    <text x="640" y="591" font-size="22" font-weight="bold" fill="#B45309" text-anchor="middle">温馨提示：遇到问题别慌，跟着演示一步步来</text>
+  </g>
+
+  <g id="p12-footer" data-pptx-bounds="48 668 1184 36">
+    <text x="48" y="692" font-size="16" fill="#9CA3AF">AI Agent 新手实践课 · 演讲人：小小磐</text>
+    <text x="1232" y="692" font-size="16" fill="#9CA3AF" text-anchor="end">12</text>
+  </g>
+</svg>

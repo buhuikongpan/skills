@@ -1,0 +1,570 @@
+{
+  "schema": "ppt-master.svg-quality-report.v1",
+  "stage": "final",
+  "target": "C:\\Users\\Administrator\\.pi\\agent\\skills\\ppt-master\\projects\\lesson1-agent_ppt169_20260810",
+  "source_fingerprint": {
+    "algorithm": "sha256",
+    "digest": "bbcec9fef78b55a5c2a49839d15b60ff4a6f5d79959d4cfda1d3dd4d9eb1fb90",
+    "file_count": 12,
+    "files": [
+      {
+        "file": "01_cover.svg",
+        "sha256": "7c3d020b2f9629967c2240cd754cd77d5dc99cdb13c69cd212c2bfd4136cf3f8"
+      },
+      {
+        "file": "02_goal.svg",
+        "sha256": "23344ab9548f9cc45308860f24397e70073acb31b8a6b5599f16722795cd155f"
+      },
+      {
+        "file": "03_question.svg",
+        "sha256": "b737eaed9b99f850baedaef45defc8f4988257439ebdbd033e88d817d90da7aa"
+      },
+      {
+        "file": "04_chatbot_essence.svg",
+        "sha256": "da33eb66eb9cfef6db16652428cc73b4866f3b10101cfed4d182b97815fde5f1"
+      },
+      {
+        "file": "05_record_book.svg",
+        "sha256": "16ba27198d8ad11262e00abd4b390bb6f4b6e2b1890a606ea6908a20c1b3f46e"
+      },
+      {
+        "file": "06_key_difference.svg",
+        "sha256": "fd731d232b43d0b9e34d8f7a928dc05cf0dc75411743aa2290dbcfde87aa02d5"
+      },
+      {
+        "file": "07_pi_tools.svg",
+        "sha256": "79848e588790e645d77d5fc2d17312f3b7cb40fe3b1e9f3280e24febb26f7c62"
+      },
+      {
+        "file": "08_bash.svg",
+        "sha256": "96195b972859b45ae54aa1ac0f61f720724451709dcae822b989cfc09774a17a"
+      },
+      {
+        "file": "09_doubt.svg",
+        "sha256": "57fa61443202917394c168a579b698febe7cca33450485e3280494828cfd97e4"
+      },
+      {
+        "file": "10_real_difference.svg",
+        "sha256": "f4c64c49a438fae93e80c361a27bd8bdf7aaab70d8cc007bbde2aa1cc0826038"
+      },
+      {
+        "file": "11_summary.svg",
+        "sha256": "0fe44982f3ff7a0352cf9f0b15ee96d0c6681be841c5764f5eb31760dfb5a5d9"
+      },
+      {
+        "file": "12_practice.svg",
+        "sha256": "b3f86b8ac1716e05ba2f1eb7033991154eb3044fae6fba96f160a237a0f1197b"
+      }
+    ]
+  },
+  "summary": {
+    "total": 12,
+    "passed": 9,
+    "warnings": 3,
+    "errors": 0
+  },
+  "issue_types": {},
+  "categories": {
+    "blocking": {
+      "count": 0,
+      "issues": []
+    },
+    "introduced": {
+      "count": 4,
+      "issues": [
+        {
+          "file": "01_cover.svg",
+          "message": "Cannot verify root viewBox bounds for visible text with unsupported or unresolved geometry: <text> (x=48, y=300; text='什么是智能体（Agent）？'); use supported explicit text positioning when page fit matters"
+        },
+        {
+          "file": "01_cover.svg",
+          "message": "<text> (x=168, y=487; text='🧠 像霍金：脑子强，动不了手') exceeds <g id=\"cover-info\"> data-pptx-bounds on the horizontal axis: content (27.0, 470.0)-(309.0, 494.0), container (48.0, 100.0)-(628.0, 640.0), overflow horizontal 3.6%, vertical 0.0%; expand the root module bounds into available non-overlapping space; otherwise reflow the text"
+        },
+        {
+          "file": "03_question.svg",
+          "message": "<text> (x=258, y=672; text='你天天在用的聊天 App') exceeds <g id=\"q-chat\"> data-pptx-bounds on the vertical axis: content (172.0, 658.4)-(344.0, 677.6), container (88.0, 150.0)-(428.0, 670.0), overflow horizontal 0.0%, vertical 1.5%; expand the root module bounds into available non-overlapping space; otherwise reflow the text"
+        },
+        {
+          "file": "04_chatbot_essence.svg",
+          "message": "Cannot verify root viewBox bounds for visible text with unsupported or unresolved geometry: <text> (x=560, y=172; text='我们现在用的 AI 聊天工具，本质是什么…'); use supported explicit text positioning when page fit matters"
+        }
+      ]
+    },
+    "inherited": {
+      "count": 0,
+      "issues": []
+    },
+    "source-import": {
+      "count": 0,
+      "summary": {
+        "warning_count": 0,
+        "by_code": {}
+      }
+    }
+  },
+  "drift": {
+    "colors": {
+      "#16A34A": [
+        "04_chatbot_essence.svg"
+      ],
+      "#1D4ED8": [
+        "01_cover.svg",
+        "06_key_difference.svg",
+        "07_pi_tools.svg",
+        "08_bash.svg",
+        "09_doubt.svg",
+        "10_real_difference.svg",
+        "12_practice.svg"
+      ],
+      "#1E40AF": [
+        "08_bash.svg",
+        "09_doubt.svg",
+        "10_real_difference.svg",
+        "12_practice.svg"
+      ],
+      "#4B5563": [
+        "08_bash.svg",
+        "10_real_difference.svg"
+      ],
+      "#6B7280": [
+        "01_cover.svg",
+        "02_goal.svg",
+        "03_question.svg",
+        "04_chatbot_essence.svg",
+        "05_record_book.svg",
+        "06_key_difference.svg",
+        "07_pi_tools.svg",
+        "08_bash.svg",
+        "09_doubt.svg",
+        "10_real_difference.svg",
+        "11_summary.svg",
+        "12_practice.svg"
+      ],
+      "#9CA3AF": [
+        "01_cover.svg",
+        "02_goal.svg",
+        "03_question.svg",
+        "04_chatbot_essence.svg",
+        "05_record_book.svg",
+        "06_key_difference.svg",
+        "07_pi_tools.svg",
+        "08_bash.svg",
+        "09_doubt.svg",
+        "10_real_difference.svg",
+        "11_summary.svg",
+        "12_practice.svg"
+      ],
+      "#B45309": [
+        "01_cover.svg",
+        "04_chatbot_essence.svg",
+        "07_pi_tools.svg",
+        "08_bash.svg",
+        "09_doubt.svg",
+        "10_real_difference.svg",
+        "11_summary.svg",
+        "12_practice.svg"
+      ],
+      "#CBD5E1": [
+        "05_record_book.svg"
+      ],
+      "#DBEAFE": [
+        "01_cover.svg",
+        "06_key_difference.svg",
+        "07_pi_tools.svg",
+        "08_bash.svg",
+        "09_doubt.svg",
+        "10_real_difference.svg",
+        "11_summary.svg",
+        "12_practice.svg"
+      ],
+      "#E11D48": [
+        "01_cover.svg",
+        "04_chatbot_essence.svg"
+      ],
+      "#E5E7EB": [
+        "01_cover.svg",
+        "02_goal.svg",
+        "03_question.svg"
+      ],
+      "#F1F5F9": [
+        "03_question.svg"
+      ],
+      "#F8FAFC": [
+        "03_question.svg"
+      ],
+      "#FEF3C7": [
+        "01_cover.svg",
+        "04_chatbot_essence.svg",
+        "07_pi_tools.svg",
+        "08_bash.svg",
+        "09_doubt.svg",
+        "11_summary.svg",
+        "12_practice.svg"
+      ]
+    },
+    "fonts": {},
+    "sizes": {
+      "38": [
+        "09_doubt.svg"
+      ],
+      "46": [
+        "01_cover.svg"
+      ],
+      "56": [
+        "11_summary.svg"
+      ],
+      "72": [
+        "04_chatbot_essence.svg"
+      ]
+    }
+  },
+  "project_issues": {
+    "template": [],
+    "animation": [],
+    "illustration": [],
+    "communication_trace": [],
+    "pptx_structure": []
+  },
+  "files": [
+    {
+      "file": "01_cover.svg",
+      "path": "C:\\Users\\Administrator\\.pi\\agent\\skills\\ppt-master\\projects\\lesson1-agent_ppt169_20260810\\svg_output\\01_cover.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [
+        "Cannot verify root viewBox bounds for visible text with unsupported or unresolved geometry: <text> (x=48, y=300; text='什么是智能体（Agent）？'); use supported explicit text positioning when page fit matters",
+        "<text> (x=168, y=487; text='🧠 像霍金：脑子强，动不了手') exceeds <g id=\"cover-info\"> data-pptx-bounds on the horizontal axis: content (27.0, 470.0)-(309.0, 494.0), container (48.0, 100.0)-(628.0, 640.0), overflow horizontal 3.6%, vertical 0.0%; expand the root module bounds into available non-overlapping space; otherwise reflow the text"
+      ],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "fonts": [
+          "Microsoft YaHei, Arial, sans-serif"
+        ],
+        "text_elements": 12,
+        "tspan_elements": 1,
+        "contextual_values": {
+          "colors": [
+            "#1D4ED8",
+            "#6B7280",
+            "#9CA3AF",
+            "#B45309",
+            "#DBEAFE",
+            "#E11D48",
+            "#E5E7EB",
+            "#FEF3C7"
+          ]
+        },
+        "sparse_typography_sizes": {
+          "46": 1
+        }
+      },
+      "passed": true,
+      "source_sha256": "7c3d020b2f9629967c2240cd754cd77d5dc99cdb13c69cd212c2bfd4136cf3f8"
+    },
+    {
+      "file": "02_goal.svg",
+      "path": "C:\\Users\\Administrator\\.pi\\agent\\skills\\ppt-master\\projects\\lesson1-agent_ppt169_20260810\\svg_output\\02_goal.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "fonts": [
+          "Microsoft YaHei, Arial, sans-serif"
+        ],
+        "text_elements": 15,
+        "tspan_elements": 0,
+        "contextual_values": {
+          "colors": [
+            "#6B7280",
+            "#9CA3AF",
+            "#E5E7EB"
+          ]
+        }
+      },
+      "passed": true,
+      "source_sha256": "23344ab9548f9cc45308860f24397e70073acb31b8a6b5599f16722795cd155f"
+    },
+    {
+      "file": "03_question.svg",
+      "path": "C:\\Users\\Administrator\\.pi\\agent\\skills\\ppt-master\\projects\\lesson1-agent_ppt169_20260810\\svg_output\\03_question.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [
+        "<text> (x=258, y=672; text='你天天在用的聊天 App') exceeds <g id=\"q-chat\"> data-pptx-bounds on the vertical axis: content (172.0, 658.4)-(344.0, 677.6), container (88.0, 150.0)-(428.0, 670.0), overflow horizontal 0.0%, vertical 1.5%; expand the root module bounds into available non-overlapping space; otherwise reflow the text"
+      ],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "fonts": [
+          "Microsoft YaHei, Arial, sans-serif"
+        ],
+        "text_elements": 19,
+        "tspan_elements": 0,
+        "contextual_values": {
+          "colors": [
+            "#6B7280",
+            "#9CA3AF",
+            "#E5E7EB",
+            "#F1F5F9",
+            "#F8FAFC"
+          ]
+        }
+      },
+      "passed": true,
+      "source_sha256": "b737eaed9b99f850baedaef45defc8f4988257439ebdbd033e88d817d90da7aa"
+    },
+    {
+      "file": "04_chatbot_essence.svg",
+      "path": "C:\\Users\\Administrator\\.pi\\agent\\skills\\ppt-master\\projects\\lesson1-agent_ppt169_20260810\\svg_output\\04_chatbot_essence.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [
+        "Cannot verify root viewBox bounds for visible text with unsupported or unresolved geometry: <text> (x=560, y=172; text='我们现在用的 AI 聊天工具，本质是什么…'); use supported explicit text positioning when page fit matters"
+      ],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "fonts": [
+          "Microsoft YaHei, Arial, sans-serif"
+        ],
+        "text_elements": 13,
+        "tspan_elements": 1,
+        "contextual_values": {
+          "colors": [
+            "#16A34A",
+            "#6B7280",
+            "#9CA3AF",
+            "#B45309",
+            "#E11D48",
+            "#FEF3C7"
+          ]
+        },
+        "sparse_typography_sizes": {
+          "72": 1
+        }
+      },
+      "passed": true,
+      "source_sha256": "da33eb66eb9cfef6db16652428cc73b4866f3b10101cfed4d182b97815fde5f1"
+    },
+    {
+      "file": "05_record_book.svg",
+      "path": "C:\\Users\\Administrator\\.pi\\agent\\skills\\ppt-master\\projects\\lesson1-agent_ppt169_20260810\\svg_output\\05_record_book.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "fonts": [
+          "Microsoft YaHei, Arial, sans-serif"
+        ],
+        "text_elements": 7,
+        "tspan_elements": 0,
+        "contextual_values": {
+          "colors": [
+            "#6B7280",
+            "#9CA3AF",
+            "#CBD5E1"
+          ]
+        }
+      },
+      "passed": true,
+      "source_sha256": "16ba27198d8ad11262e00abd4b390bb6f4b6e2b1890a606ea6908a20c1b3f46e"
+    },
+    {
+      "file": "06_key_difference.svg",
+      "path": "C:\\Users\\Administrator\\.pi\\agent\\skills\\ppt-master\\projects\\lesson1-agent_ppt169_20260810\\svg_output\\06_key_difference.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "fonts": [
+          "Microsoft YaHei, Arial, sans-serif"
+        ],
+        "text_elements": 17,
+        "tspan_elements": 0,
+        "contextual_values": {
+          "colors": [
+            "#1D4ED8",
+            "#6B7280",
+            "#9CA3AF",
+            "#DBEAFE"
+          ]
+        }
+      },
+      "passed": true,
+      "source_sha256": "fd731d232b43d0b9e34d8f7a928dc05cf0dc75411743aa2290dbcfde87aa02d5"
+    },
+    {
+      "file": "07_pi_tools.svg",
+      "path": "C:\\Users\\Administrator\\.pi\\agent\\skills\\ppt-master\\projects\\lesson1-agent_ppt169_20260810\\svg_output\\07_pi_tools.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "fonts": [
+          "Microsoft YaHei, Arial, sans-serif"
+        ],
+        "text_elements": 14,
+        "tspan_elements": 0,
+        "contextual_values": {
+          "colors": [
+            "#1D4ED8",
+            "#6B7280",
+            "#9CA3AF",
+            "#B45309",
+            "#DBEAFE",
+            "#FEF3C7"
+          ]
+        }
+      },
+      "passed": true,
+      "source_sha256": "79848e588790e645d77d5fc2d17312f3b7cb40fe3b1e9f3280e24febb26f7c62"
+    },
+    {
+      "file": "08_bash.svg",
+      "path": "C:\\Users\\Administrator\\.pi\\agent\\skills\\ppt-master\\projects\\lesson1-agent_ppt169_20260810\\svg_output\\08_bash.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "fonts": [
+          "Microsoft YaHei, Arial, sans-serif"
+        ],
+        "text_elements": 13,
+        "tspan_elements": 0,
+        "contextual_values": {
+          "colors": [
+            "#1D4ED8",
+            "#1E40AF",
+            "#4B5563",
+            "#6B7280",
+            "#9CA3AF",
+            "#B45309",
+            "#DBEAFE",
+            "#FEF3C7"
+          ]
+        }
+      },
+      "passed": true,
+      "source_sha256": "96195b972859b45ae54aa1ac0f61f720724451709dcae822b989cfc09774a17a"
+    },
+    {
+      "file": "09_doubt.svg",
+      "path": "C:\\Users\\Administrator\\.pi\\agent\\skills\\ppt-master\\projects\\lesson1-agent_ppt169_20260810\\svg_output\\09_doubt.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "fonts": [
+          "Microsoft YaHei, Arial, sans-serif"
+        ],
+        "text_elements": 9,
+        "tspan_elements": 0,
+        "contextual_values": {
+          "colors": [
+            "#1D4ED8",
+            "#1E40AF",
+            "#6B7280",
+            "#9CA3AF",
+            "#B45309",
+            "#DBEAFE",
+            "#FEF3C7"
+          ]
+        },
+        "sparse_typography_sizes": {
+          "38": 1
+        }
+      },
+      "passed": true,
+      "source_sha256": "57fa61443202917394c168a579b698febe7cca33450485e3280494828cfd97e4"
+    },
+    {
+      "file": "10_real_difference.svg",
+      "path": "C:\\Users\\Administrator\\.pi\\agent\\skills\\ppt-master\\projects\\lesson1-agent_ppt169_20260810\\svg_output\\10_real_difference.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "fonts": [
+          "Microsoft YaHei, Arial, sans-serif"
+        ],
+        "text_elements": 12,
+        "tspan_elements": 0,
+        "contextual_values": {
+          "colors": [
+            "#1D4ED8",
+            "#1E40AF",
+            "#4B5563",
+            "#6B7280",
+            "#9CA3AF",
+            "#B45309",
+            "#DBEAFE"
+          ]
+        }
+      },
+      "passed": true,
+      "source_sha256": "f4c64c49a438fae93e80c361a27bd8bdf7aaab70d8cc007bbde2aa1cc0826038"
+    },
+    {
+      "file": "11_summary.svg",
+      "path": "C:\\Users\\Administrator\\.pi\\agent\\skills\\ppt-master\\projects\\lesson1-agent_ppt169_20260810\\svg_output\\11_summary.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "fonts": [
+          "Microsoft YaHei, Arial, sans-serif"
+        ],
+        "text_elements": 11,
+        "tspan_elements": 0,
+        "contextual_values": {
+          "colors": [
+            "#6B7280",
+            "#9CA3AF",
+            "#B45309",
+            "#DBEAFE",
+            "#FEF3C7"
+          ]
+        },
+        "sparse_typography_sizes": {
+          "56": 1
+        }
+      },
+      "passed": true,
+      "source_sha256": "0fe44982f3ff7a0352cf9f0b15ee96d0c6681be841c5764f5eb31760dfb5a5d9"
+    },
+    {
+      "file": "12_practice.svg",
+      "path": "C:\\Users\\Administrator\\.pi\\agent\\skills\\ppt-master\\projects\\lesson1-agent_ppt169_20260810\\svg_output\\12_practice.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "fonts": [
+          "Microsoft YaHei, Arial, sans-serif"
+        ],
+        "text_elements": 15,
+        "tspan_elements": 0,
+        "contextual_values": {
+          "colors": [
+            "#1D4ED8",
+            "#1E40AF",
+            "#6B7280",
+            "#9CA3AF",
+            "#B45309",
+            "#DBEAFE",
+            "#FEF3C7"
+          ]
+        }
+      },
+      "passed": true,
+      "source_sha256": "b3f86b8ac1716e05ba2f1eb7033991154eb3044fae6fba96f160a237a0f1197b"
+    }
+  ]
+}

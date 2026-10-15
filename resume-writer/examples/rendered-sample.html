@@ -1,0 +1,49 @@
+# 示例：渲染 ATS 单栏模板后的最终简历（测试用）
+# 来源：resume-facts.yaml 示例数据，手工替换占位符的参考
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-resume-editor-template="ats-single" data-resume-editor-version="1">
+<head><meta charset="UTF-8"><title>张三 简历</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#fff;color:#111;font-family:"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;line-height:1.5}
+  .page{max-width:794px;margin:0 auto;padding:40px 48px}
+  header{text-align:center;border-bottom:2px solid #111;padding-bottom:14px;margin-bottom:18px}
+  h1{font-size:24px;margin:0 0 6px;letter-spacing:.02em}
+  .contact{font-size:12px;color:#444}
+  h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid #bbb;padding-bottom:4px;margin:18px 0 10px;color:#111}
+  .item{margin-bottom:12px}
+  .item-head{display:flex;justify-content:space-between;font-weight:600}
+  .item-sub{color:#555;margin:2px 0 4px}
+  ul{margin:4px 0;padding-left:18px}
+  li{margin-bottom:3px}
+  .skills p{margin:3px 0}
+</style></head>
+<body><div class="page">
+  <header>
+    <h1>张三</h1>
+    <div class="contact">zhangsan@example.com &nbsp;|&nbsp; 138-0000-0000 &nbsp;|&nbsp; 上海</div>
+  </header>
+  <section id="education">
+    <h2>教育背景</h2>
+    <div class="item"><div class="item-head"><span>上海交通大学 · 软件工程</span><span>2016.09-2020.06</span></div><div class="item-sub">本科</div></div>
+  </section>
+  <section id="work">
+    <h2>工作经历</h2>
+    <div class="item">
+      <div class="item-head"><span>某科技公司 · 高级后端工程师</span><span>2022.03-至今</span></div>
+      <ul><li>主导核心交易系统重构，QPS 从 800 提升至 5000，P99 延迟下降 60%。</li>
+          <li>设计支付链路异步化方案，日均失败订单从 1200 降至 80。</li></ul>
+    </div>
+  </section>
+  <section id="project">
+    <h2>项目经历</h2>
+    <div class="item"><div class="item-head"><span>订单中心查询服务 · 核心开发者</span><span>2021</span></div>
+      <ul><li>构建订单中心查询服务，支撑日均 800 万次查询，平均响应 35ms。</li></ul></div>
+  </section>
+  <section id="skills">
+    <h2>技能</h2>
+    <div class="skills"><p><strong>后端开发：</strong>Java、Spring Boot、MySQL、Redis</p>
+      <p><strong>云原生：</strong>Kubernetes、Docker</p></div>
+  </section>
+</div></body></html>

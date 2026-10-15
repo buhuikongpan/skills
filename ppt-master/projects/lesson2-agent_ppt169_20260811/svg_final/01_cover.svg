@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-pptx-page-role="cover" font-family="Microsoft YaHei, Arial, sans-serif">
+  <rect x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+  <rect id="bg-decor" data-pptx-role="decoration" x="0" y="0" width="1280" height="10" fill="#2456A6"/>
+
+  <g id="cover-info" data-pptx-bounds="48 100 580 540">
+    <text x="48" y="150" font-size="20" fill="#6B7280" letter-spacing="2">AI Agent 新手实践课</text>
+    <g id="lesson-pill">
+      <rect x="48" y="182" width="110" height="44" rx="22" fill="#2456A6"/>
+      <text x="103" y="211" font-size="20" font-weight="bold" fill="#FFFFFF" text-anchor="middle">第二讲</text>
+    </g>
+    <text x="48" y="300" font-size="46" font-weight="bold" fill="#1F2937">系统提示词与全局提示词</text>
+    <text x="48" y="380" font-size="26" fill="#6B7280">让 AI 记住“你是谁、守什么规矩”</text>
+    <text x="48" y="590" font-size="20" fill="#2456A6" font-weight="bold">演讲人：小小磐</text>
+  </g>
+
+  <g id="cover-hook" data-pptx-bounds="48 420 610 64">
+    <rect x="48" y="424" width="272" height="48" rx="24" fill="#FEF3C7"/>
+    <text x="184" y="455" font-size="20" fill="#B45309" text-anchor="middle">🧠 系统提示词 · “你是谁”</text>
+    <text x="334" y="450" font-size="22" fill="#9CA3AF">→</text>
+    <rect x="362" y="424" width="272" height="48" rx="24" fill="#DBEAFE"/>
+    <text x="498" y="455" font-size="20" fill="#1D4ED8" text-anchor="middle">📜 全局提示词 · “守规矩”</text>
+  </g>
+
+  <g id="cover-visual" data-pptx-bounds="660 100 572 480">
+    <rect x="660" y="100" width="572" height="480" rx="24" fill="#F2F6FB"/>
+    <rect x="700" y="140" width="150" height="36" rx="18" fill="#F59E0B"/>
+    <text x="775" y="164" font-size="16" font-weight="bold" fill="#FFFFFF" text-anchor="middle">系统提示词</text>
+    <rect x="700" y="190" width="492" height="330" rx="16" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+    <g id="panel-head">
+      <!-- icon: tabler-outline/brain -->
+  <g transform="translate(730, 220) scale(1.66667)" fill="none" stroke="#2456A6" stroke-width="2">
+    <path d="M15.5 13a3.5 3.5 0 0 0 -3.5 3.5v1a3.5 3.5 0 0 0 7 0v-1.8" />
+    <path d="M8.5 13a3.5 3.5 0 0 1 3.5 3.5v1a3.5 3.5 0 0 1 -7 0v-1.8" />
+    <path d="M17.5 16a3.5 3.5 0 0 0 0 -7h-.5" />
+    <path d="M19 9.3v-2.8a3.5 3.5 0 0 0 -7 0" />
+    <path d="M6.5 16a3.5 3.5 0 0 1 0 -7h.5" />
+    <path d="M5 9.3v-2.8a3.5 3.5 0 0 1 7 0v10" />
+  </g>
+      <text x="784" y="248" font-size="22" font-weight="bold" fill="#1F2937">你是谁、能干什么</text>
+    </g>
+    <rect x="730" y="280" width="432" height="48" rx="8" fill="#DBEAFE"/>
+    <text x="750" y="311" font-size="18" font-weight="bold" fill="#1D4ED8">你是 reasonix，不是 DeepSeek</text>
+    <text x="750" y="356" font-size="18" fill="#6B7280"># 你会写代码、读文件、执行命令</text>
+    <text x="750" y="392" font-size="18" fill="#6B7280"># 回答前先读上下文</text>
+    <text x="750" y="428" font-size="18" fill="#6B7280"># 保持回答简洁</text>
+    <text x="750" y="476" font-size="20" font-weight="bold" fill="#F59E0B">&gt;_</text>
+    <rect x="792" y="458" width="10" height="18" fill="#F59E0B"/>
+    <text x="700" y="556" font-size="16" fill="#9CA3AF">Agent 的“说明书”，每次回答前都读一遍</text>
+  </g>
+
+  <line id="cover-rule" data-pptx-role="decoration" x1="48" y1="660" x2="1232" y2="660" stroke="#E5E7EB" stroke-width="1"/>
+  <g id="cover-footer" data-pptx-bounds="48 668 1184 36">
+    <text x="48" y="692" font-size="16" fill="#9CA3AF">AI Agent 新手实践课 · 演讲人：小小磐</text>
+    <text x="1232" y="692" font-size="16" fill="#9CA3AF" text-anchor="end">01</text>
+  </g>
+</svg>

@@ -1,0 +1,14 @@
+{"ts": 1786444600.6792188, "file": "03_review_question.svg", "element_id": "_edit_0", "action": "annotation_saved", "old": null, "new": "这一页给我留个素材框，我放reasonix的回答"}
+{"ts": 1786444696.6049726, "file": "07_global_prompt.svg", "element_id": "_edit_15", "action": "annotation_saved", "old": null, "new": "这个跟记忆没任何关系，改成加约束，变得顺手之类的"}
+{"ts": 1786444727.804054, "file": "08_more_global.svg", "element_id": "_edit_10", "action": "annotation_saved", "old": null, "new": "这个问号依旧很奇怪"}
+{"ts": 1786444766.3833268, "file": "10_practice.svg", "element_id": "_edit_9", "action": "annotation_saved", "old": null, "new": "看看agent的系统提示词长什么样"}
+{"ts": 1786444818.9610662, "file": "01_cover.svg", "element_id": "_edit_12", "action": "annotation_saved", "old": null, "new": "这里自己画一个吧，符合提示词主题的就行"}
+{"ts": 1786444953.2464435, "file": "04_three_prompts.svg", "element_id": "_edit_0", "action": "annotation_saved", "old": null, "new": "这一整页都要改，确实内容是这样，但我更倾向于把agent的循环也潜移默化进去。每次对话，读需求，读上下文，读提示词，模型判断工具等（反正这个agent的工作循环这里就要讲出来了）"}
+{"ts": 1786445200.0, "file": "01_cover.svg", "element_id": "_edit_12", "action": "annotation_applied", "old": null, "new": "这里自己画一个吧，符合提示词主题的就行"}
+{"ts": 1786445201.0, "file": "03_review_question.svg", "element_id": "_edit_0", "action": "annotation_applied", "old": null, "new": "这一页给我留个素材框，我放reasonix的回答"}
+{"ts": 1786445202.0, "file": "04_three_prompts.svg", "element_id": "_edit_0", "action": "annotation_applied", "old": null, "new": "这一整页都要改，把agent的循环潜移默化进去"}
+{"ts": 1786445203.0, "file": "07_global_prompt.svg", "element_id": "_edit_15", "action": "annotation_applied", "old": null, "new": "改成加约束，变得顺手之类的"}
+{"ts": 1786445204.0, "file": "08_more_global.svg", "element_id": "_edit_10", "action": "annotation_applied", "old": null, "new": "这个问号依旧很奇怪"}
+{"ts": 1786445205.0, "file": "10_practice.svg", "element_id": "_edit_9", "action": "annotation_applied", "old": null, "new": "看看agent的系统提示词长什么样"}
+{"ts": 1786445387.9219182, "file": "03_review_question.svg", "element_id": "_edit_13", "action": "annotation_saved", "old": null, "new": "太扁，我这个回答接近16：9"}
+{"ts": 1786445600.0, "file": "03_review_question.svg", "element_id": "_edit_13", "action": "annotation_applied", "old": null, "new": "太扁，我这个回答接近16：9"}

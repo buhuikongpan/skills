@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-resume-editor-template="tech-compact" data-resume-editor-version="1">
+<head><meta charset="UTF-8"><title>{{name}} 简历</title>
+<style>
+  *{box-sizing:border-box}body{margin:0;background:#0f1115;color:#e6e9ef;font-family:"JetBrains Mono","Fira Code",Consolas,Menlo,monospace;font-size:12.5px;line-height:1.55}
+  .page{max-width:794px;margin:0 auto;background:#16181d;padding:34px 40px}
+  header{border:1px solid #2a2e37;border-left:3px solid #22d3ee;padding:12px 16px;margin-bottom:14px;background:#1b1e26}
+  h1{font-size:22px;margin:0 0 4px;color:#22d3ee}
+  .contact{color:#8b94a3;font-size:11.5px}
+  h2{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:#22d3ee;margin:16px 0 6px;border-bottom:1px solid #2a2e37;padding-bottom:4px}
+  .item{margin:8px 0}
+  .item-head{display:flex;justify-content:space-between;align-items:baseline}
+  .item-head .t{color:#fff;font-weight:600}
+  .item-head .dates{color:#6f7887;font-size:11px}
+  .item-sub{color:#8b94a3;font-size:11px;margin:1px 0 3px}
+  ul{margin:3px 0;padding-left:16px;color:#c6ccd6} li{margin:1px 0}
+  .skills p{margin:2px 0}
+  .skills strong{color:#22d3ee}
+
+  /* ==== 头像位 ==== */
+  header{position:relative}
+  .photo-wrap{width:84px;height:84px;border-radius:50%;overflow:hidden;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#9ca3af;text-align:center}
+  .photo-wrap img{width:100%;height:100%;object-fit:cover}
+  .photo-wrap.placeholder{border:2px dashed #2a2e37;border-radius:50%}
+</style></head>
+<body><div class="page">
+  <header><h1>{{name}}</h1><div class="contact">$ {{email}} · {{phone}} · {{location}} · {{linkedin}}</div>{{headshot}}</header>
+  <section id="technical"><h2>&gt; 技能</h2>{{#each skills}}<p class="skills"><strong>{{@key}}:</strong> {{this}}</p>{{/each}}</section>
+  <section id="work"><h2>&gt; 工作经历</h2>
+    {{#each work}}<div class="item"><div class="item-head"><span class="t">{{company}} · {{title}}</span><span class="dates">{{dates}}</span></div><div class="item-sub">{{location}}</div><ul>{{#each bullets}}<li>{{this}}</li>{{/each}}</ul></div>{{/each}}
+  </section>
+  <section id="project"><h2>&gt; 项目经历</h2>
+    {{#each project}}<div class="item"><div class="item-head"><span class="t">{{name}} · {{role}}</span><span class="dates">{{dates}}</span></div><ul>{{#each bullets}}<li>{{this}}</li>{{/each}}</ul></div>{{/each}}
+  </section>
+  <section id="education"><h2>&gt; 教育背景</h2>
+    {{#each education}}<div class="item"><div class="item-head"><span class="t">{{school}} · {{major}}</span><span class="dates">{{dates}}</span></div><div class="item-sub">{{degree}}{{gpa}}</div></div>{{/each}}
+  </section>
+</div></body></html>

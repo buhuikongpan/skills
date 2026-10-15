@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-resume-editor-template="modern-sidebar" data-resume-editor-version="1">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{name}} 简历</title>
+<style>
+  /* ============ 现代侧栏（双栏+深色侧边栏） ============ */
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;color:#1f2430;font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  .layout{display:flex;max-width:900px;margin:0 auto;min-height:1123px}
+  .side{width:250px;background:#1f2430;color:#e8ecf3;padding:32px 22px;flex-shrink:0}
+  .side h2{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#8b93a8;margin:22px 0 8px;border-bottom:1px solid #384055;padding-bottom:4px}
+  .side .sv{font-size:13px;line-height:1.8}
+  .side ul{list-style:none;padding:0;margin:0;font-size:13px}
+  .side li{margin:2px 0}
+  .main{flex:1;background:#fff;padding:32px 34px}
+  header{margin-bottom:8px}
+  h1{font-size:25px;margin:0 0 4px;letter-spacing:.01em}
+  .contact{font-size:12px;color:#55607a}
+  h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#2b6cb0;margin:22px 0 8px;border-bottom:2px solid #2b6cb0;padding-bottom:4px}
+  .item{margin-bottom:12px}
+  .item-head{display:flex;justify-content:space-between;font-weight:600;font-size:14px}
+  .item-sub{color:#63708c;font-size:12px;margin:1px 0 5px}
+  ul{margin:4px 0;padding-left:18px;font-size:13px}
+  li{margin:2px 0}
+  /* ==== 头像位 ==== */
+  .photo-wrap{width:88px;height:88px;border-radius:50%;overflow:hidden;margin:0 0 10px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#8b93a8;text-align:center}
+  .photo-wrap img{width:100%;height:100%;object-fit:cover}
+  .photo-wrap.placeholder{border:2px dashed #384055}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="side">
+    <section id="skill">
+      <h2>技能</h2>
+      {{#each skills}}<div class="sv"><strong>{{@key}}</strong><br>{{this}}</div>{{/each}}
+    </section>
+    <section id="contact">
+      <h2>联系方式</h2>
+      {{headshot}}
+      <ul><li>{{phone}}</li><li>{{email}}</li><li>{{location}}</li><li>{{linkedin}}</li></ul>
+    </section>
+  </aside>
+  <main class="main">
+    <header>
+      <h1>{{name}}</h1>
+      <div class="contact">{{title_line}}</div>
+    </header>
+    <section id="education">
+      <h2>教育背景</h2>
+      {{#each education}}<div class="item"><div class="item-head"><span>{{school}} · {{major}}</span><span>{{dates}}</span></div><div class="item-sub">{{degree}}{{gpa}}</div></div>{{/each}}
+    </section>
+    <section id="work">
+      <h2>工作经历</h2>
+      {{#each work}}<div class="item"><div class="item-head"><span>{{company}} · {{title}}</span><span>{{dates}}</span></div><ul>{{#each bullets}}<li>{{this}}</li>{{/each}}</ul></div>{{/each}}
+    </section>
+    <section id="project">
+      <h2>项目经历</h2>
+      {{#each project}}<div class="item"><div class="item-head"><span>{{name}} · {{role}}</span><span>{{dates}}</span></div><ul>{{#each bullets}}<li>{{this}}</li>{{/each}}</ul></div>{{/each}}
+    </section>
+  </main>
+</div>
+</body>
+</html>

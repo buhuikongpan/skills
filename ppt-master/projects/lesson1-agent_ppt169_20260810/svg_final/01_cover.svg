@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-pptx-page-role="cover" font-family="Microsoft YaHei, Arial, sans-serif">
+  
+  <rect x="0" y="0" width="1280" height="720" fill="#FFFFFF" />
+  <rect id="bg-decor" data-pptx-role="decoration" x="0" y="0" width="1280" height="10" fill="#2456A6" />
+
+  
+  <g id="cover-info" data-pptx-bounds="48 100 580 540">
+    <text x="48" y="150" font-size="20" fill="#6B7280" letter-spacing="2">AI Agent 新手实践课</text>
+    <g id="lesson-pill">
+      <rect x="48" y="182" width="110" height="44" rx="22" fill="#2456A6" />
+      <text x="103" y="211" font-size="20" font-weight="bold" fill="#FFFFFF" text-anchor="middle">第一讲</text>
+    </g>
+    <text fill="#1F2937" font-weight="bold" font-size="46" x="48" y="300">什么是智能体</text><text fill="#1F2937" font-weight="bold" font-size="46" x="48" y="352">（Agent）？</text><text x="48" y="416" font-size="26" fill="#6B7280">会聊天的 AI 和会干活的 AI，差在哪？</text>
+    <g id="hook-tags" data-pptx-bounds="48 452 560 64">
+      <rect x="48" y="456" width="240" height="48" rx="24" fill="#FEF3C7" />
+      <text x="168" y="487" font-size="20" fill="#B45309" text-anchor="middle">🧠 像霍金：脑子强，动不了手</text>
+      <text x="310" y="482" font-size="22" fill="#9CA3AF">→</text>
+      <rect x="344" y="456" width="252" height="48" rx="24" fill="#DBEAFE" />
+      <text x="470" y="487" font-size="20" fill="#1D4ED8" text-anchor="middle">🤖 长出“手脚”的智能体</text>
+    </g>
+    <text x="48" y="610" font-size="20" fill="#2456A6" font-weight="bold">演讲人：小小磐</text>
+  </g>
+
+  
+  <g id="cover-visual" data-pptx-bounds="660 100 572 480">
+    <rect x="660" y="100" width="572" height="480" rx="24" fill="#F2F6FB" />
+    <rect x="692" y="132" width="508" height="416" rx="16" fill="none" stroke="#E11D48" stroke-width="3" stroke-dasharray="10 6" />
+    <g id="placeholder-icon">
+      
+  <g transform="translate(872, 210) scale(3.66667)" fill="none" stroke="#E11D48" stroke-width="2">
+    <path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" />
+    <path d="M12 2v2" />
+    <path d="M9 12v9" />
+    <path d="M15 12v9" />
+    <path d="M5 16l4 -2" />
+    <path d="M15 14l4 2" />
+    <path d="M9 18h6" />
+    <path d="M10 8v.01" />
+    <path d="M14 8v.01" />
+  </g>
+    </g>
+    <text x="946" y="360" font-size="22" font-weight="bold" fill="#E11D48" text-anchor="middle">【素材位】封面主视觉</text>
+    <text x="946" y="398" font-size="20" fill="#E11D48" text-anchor="middle">AI 智能体主题插画（待用户提供）</text>
+  </g>
+
+  
+  <line id="cover-rule" data-pptx-role="decoration" x1="48" y1="660" x2="1232" y2="660" stroke="#E5E7EB" stroke-width="1" />
+  <g id="cover-footer" data-pptx-bounds="48 668 1184 36">
+    <text x="48" y="692" font-size="16" fill="#9CA3AF">AI Agent 新手实践课 · 演讲人：小小磐</text>
+    <text x="1232" y="692" font-size="16" fill="#9CA3AF" text-anchor="end">01</text>
+  </g>
+</svg>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-pptx-page-role="ending" font-family="Microsoft YaHei, Arial, sans-serif">
+  <rect x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+  <rect id="page-top-bar" data-pptx-role="decoration" x="0" y="0" width="1280" height="8" fill="#2456A6"/>
+
+  <g id="p11-head" data-pptx-bounds="48 80 1184 110">
+    <text x="48" y="112" font-size="20" fill="#6B7280" letter-spacing="2">第一讲 · 收束</text>
+    <text x="48" y="172" font-size="42" font-weight="bold" fill="#1F2937">总结：给 Agent 祛魅</text>
+  </g>
+
+  <g id="p11-cards" data-pptx-bounds="48 240 1184 260">
+    <g id="shell-card">
+      <rect x="48" y="240" width="568" height="200" rx="16" fill="#F2F6FB"/>
+      <use data-icon="tabler-outline/robot" x="88" y="280" width="56" height="56" fill="#2456A6"/>
+      <text x="88" y="376" font-size="24" font-weight="bold" fill="#1F2937">Agent 没有想象中高大上</text>
+      <text x="88" y="416" font-size="20" fill="#6B7280">本质就是一个“壳”——一套能驾驭大模型的工具包</text>
+    </g>
+    <g id="bci-card">
+      <rect x="664" y="240" width="568" height="200" rx="16" fill="#FEF3C7"/>
+      <text x="704" y="316" font-size="56">🧟　→　🤖</text>
+      <text x="704" y="382" font-size="24" font-weight="bold" fill="#B45309">最终比喻：植入「脑机接口」</text>
+      <text x="704" y="420" font-size="20" fill="#B45309">植物人获得手脚，可以操控外界</text>
+    </g>
+  </g>
+
+  <g id="p11-takeaway" data-pptx-bounds="48 530 1184 110">
+    <rect x="48" y="530" width="1184" height="96" rx="20" fill="#2456A6"/>
+    <text x="640" y="574" font-size="32" font-weight="bold" fill="#FFFFFF" text-anchor="middle">一句话记住：智能体 = 大模型（大脑） + 工具（手脚）</text>
+    <text x="640" y="610" font-size="20" fill="#DBEAFE" text-anchor="middle">它不是玄学，就是一个会干活的“壳”</text>
+  </g>
+
+  <g id="p11-footer" data-pptx-bounds="48 668 1184 36">
+    <text x="48" y="692" font-size="16" fill="#9CA3AF">AI Agent 新手实践课 · 演讲人：小小磐</text>
+    <text x="1232" y="692" font-size="16" fill="#9CA3AF" text-anchor="end">11</text>
+  </g>
+</svg>

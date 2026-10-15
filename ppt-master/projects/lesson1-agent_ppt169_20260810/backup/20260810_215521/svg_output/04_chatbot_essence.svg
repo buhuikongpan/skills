@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-pptx-page-role="content" font-family="Microsoft YaHei, Arial, sans-serif">
+  <rect x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+  <rect id="page-top-bar" data-pptx-role="decoration" x="0" y="0" width="1280" height="8" fill="#2456A6"/>
+
+  <!-- 左侧：植物人插画占位框 -->
+  <g id="p04-placeholder" data-pptx-bounds="48 100 460 520">
+    <rect x="48" y="100" width="460" height="520" rx="16" fill="#F2F6FB"/>
+    <rect x="76" y="128" width="404" height="464" rx="12" fill="none" stroke="#E11D48" stroke-width="3" stroke-dasharray="10 6"/>
+    <text x="278" y="196" font-size="72" text-anchor="middle">🧟</text>
+    <text x="278" y="356" font-size="22" font-weight="bold" fill="#E11D48" text-anchor="middle">【素材位】植物人比喻插画</text>
+    <text x="278" y="394" font-size="18" fill="#E11D48" text-anchor="middle">一个“只会说话、不会动”的植物人形象</text>
+    <text x="278" y="424" font-size="18" fill="#E11D48" text-anchor="middle">（待用户提供）</text>
+  </g>
+
+  <!-- 右侧：内容 -->
+  <g id="p04-title" data-pptx-bounds="560 80 672 130">
+    <text x="560" y="112" font-size="20" fill="#6B7280" letter-spacing="2">第一讲 · 认识聊天 AI</text>
+    <text x="560" y="172" font-size="42" font-weight="bold" fill="#1F2937">我们现在用的 AI 聊天工具，<tspan x="560" dy="52" font-size="42" font-weight="bold" fill="#1F2937">本质是什么？</tspan></text>
+  </g>
+
+  <g id="p04-points" data-pptx-bounds="560 240 672 300">
+    <text x="560" y="280" font-size="24" font-weight="bold" fill="#2456A6">一句话：一个大模型，一个“会聊天的脑子”</text>
+    <g id="p04-can">
+      <use data-icon="tabler-outline/circle-check" x="560" y="316" width="32" height="32" fill="#16A34A"/>
+      <text x="608" y="340" font-size="22" fill="#1F2937">能做到：理解你说的话 → 返回你想要的内容</text>
+    </g>
+    <g id="p04-cannot">
+      <use data-icon="tabler-outline/alert-triangle" x="560" y="366" width="32" height="32" fill="#E11D48"/>
+      <text x="608" y="390" font-size="22" fill="#1F2937">做不到：执行——没有手脚，不会做事</text>
+    </g>
+  </g>
+
+  <g id="p04-metaphor" data-pptx-bounds="560 470 672 110">
+    <rect x="560" y="470" width="672" height="100" rx="16" fill="#FEF3C7"/>
+    <text x="596" y="512" font-size="24" font-weight="bold" fill="#B45309">🧟 比喻：一个只会和你聊天的「植物人」</text>
+    <text x="596" y="548" font-size="18" fill="#B45309">记住这个比喻，后面全靠它理解智能体</text>
+  </g>
+
+  <g id="p04-footer" data-pptx-bounds="48 668 1184 36">
+    <text x="48" y="692" font-size="16" fill="#9CA3AF">AI Agent 新手实践课 · 演讲人：小小磐</text>
+    <text x="1232" y="692" font-size="16" fill="#9CA3AF" text-anchor="end">04</text>
+  </g>
+</svg>

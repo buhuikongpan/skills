@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-pptx-page-role="content" font-family="Microsoft YaHei, Arial, sans-serif">
+  <rect x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+  <rect id="page-top-bar" data-pptx-role="decoration" x="0" y="0" width="1280" height="8" fill="#2456A6"/>
+
+  <g id="p03-head" data-pptx-bounds="48 80 1184 160">
+    <text x="48" y="112" font-size="20" fill="#6B7280" letter-spacing="2">第二讲 · 开场</text>
+    <text x="48" y="172" font-size="42" font-weight="bold" fill="#1F2937">先回顾一个疑问</text>
+    <text x="48" y="222" font-size="22" fill="#6B7280">上一讲：agent = 工具库（壳）+ 模型（大脑）</text>
+  </g>
+
+  <g id="p03-question" data-pptx-bounds="180 260 920 200">
+    <use data-icon="tabler-outline/help-circle" x="180" y="262" width="48" height="48" fill="#F59E0B"/>
+    <text x="248" y="296" font-size="26" font-weight="bold" fill="#1F2937">DeepSeek 模型，怎么知道自己叫 reasonix？</text>
+    <text x="248" y="350" font-size="22" fill="#6B7280">换一个模型，它还会说自己叫 reasonix 吗？</text>
+    <text x="248" y="384" font-size="22" fill="#6B7280">它不该告诉你“我叫 DeepSeek”吗？</text>
+  </g>
+
+  <g id="p03-arrow" data-pptx-bounds="630 472 20 52">
+    <line x1="640" y1="472" x2="640" y2="508" stroke="#F59E0B" stroke-width="4"/>
+    <polygon points="630,508 650,508 640,524" fill="#F59E0B"/>
+  </g>
+
+  <g id="p03-answer" data-pptx-bounds="180 540 920 100">
+    <rect x="180" y="540" width="920" height="96" rx="16" fill="#DBEAFE"/>
+    <text x="220" y="582" font-size="24" font-weight="bold" fill="#1D4ED8">答案：因为它每次回答前，都会先读一遍「系统提示词」</text>
+    <text x="220" y="618" font-size="18" fill="#1E40AF">这就是本讲的主角之一</text>
+  </g>
+
+  <g id="p03-footer" data-pptx-bounds="48 668 1184 36">
+    <text x="48" y="692" font-size="16" fill="#9CA3AF">AI Agent 新手实践课 · 演讲人：小小磐</text>
+    <text x="1232" y="692" font-size="16" fill="#9CA3AF" text-anchor="end">03</text>
+  </g>
+</svg>

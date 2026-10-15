@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-pptx-page-role="content" font-family="Microsoft YaHei, Arial, sans-serif">
+  <rect x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+  <rect id="page-top-bar" data-pptx-role="decoration" x="0" y="0" width="1280" height="8" fill="#2456A6"/>
+
+  <g id="p05-head" data-pptx-bounds="48 80 1184 120">
+    <text x="48" y="112" font-size="20" fill="#6B7280" letter-spacing="2">第一讲 · 认识聊天 AI</text>
+    <text x="48" y="176" font-size="42" font-weight="bold" fill="#1F2937">聊天框，其实是一本「记录本」</text>
+  </g>
+
+  <g id="p05-visual" data-pptx-bounds="464 250 352 150">
+    <g id="p05-notebook">
+      <rect x="464" y="250" width="300" height="140" rx="16" fill="#F2F6FB"/>
+      <line x1="488" y1="286" x2="740" y2="286" stroke="#CBD5E1" stroke-width="2"/>
+      <line x1="488" y1="318" x2="700" y2="318" stroke="#CBD5E1" stroke-width="2"/>
+      <line x1="488" y1="350" x2="720" y2="350" stroke="#CBD5E1" stroke-width="2"/>
+      <!-- icon: tabler-outline/copy -->
+  <g transform="translate(792, 290) scale(2)" fill="none" stroke="#2456A6" stroke-width="2">
+    <path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666" />
+    <path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1" />
+  </g>
+    </g>
+  </g>
+
+  <g id="p05-body" data-pptx-bounds="220 440 840 200">
+    <text x="220" y="490" font-size="24" fill="#1F2937">AI 说的话，靠聊天框这本“记录本”存下来</text>
+    <text x="220" y="548" font-size="24" fill="#1F2937">我们能做的：把它的回答复制走，自己拿去用</text>
+    <text x="220" y="616" font-size="26" font-weight="bold" fill="#2456A6">这就是现在大部分人用 AI 的方式——记录、复制、粘贴</text>
+  </g>
+
+  <g id="p05-footer" data-pptx-bounds="48 668 1184 36">
+    <text x="48" y="692" font-size="16" fill="#9CA3AF">AI Agent 新手实践课 · 演讲人：小小磐</text>
+    <text x="1232" y="692" font-size="16" fill="#9CA3AF" text-anchor="end">05</text>
+  </g>
+</svg>

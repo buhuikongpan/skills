@@ -1,0 +1,501 @@
+{
+  "schema": "ppt-master.svg-quality-report.v1",
+  "stage": "final",
+  "target": "C:\\Users\\Administrator\\.pi\\agent\\skills\\ppt-master\\projects\\lesson2-agent_ppt169_20260811",
+  "source_fingerprint": {
+    "algorithm": "sha256",
+    "digest": "ee5a003383f1aabb99771b000f4af0867877b0acd511542bdb1e929fba84502e",
+    "file_count": 10,
+    "files": [
+      {
+        "file": "01_cover.svg",
+        "sha256": "bd7bffaa4aae45144d4f5e17bedb50cbc8fdf877b7cc6071c5186a6ac1a8740a"
+      },
+      {
+        "file": "02_goal.svg",
+        "sha256": "59d65f944f8cf8c6f66ccbf202a6d4015f4b8f8b71b0418b5507efc842ff35e9"
+      },
+      {
+        "file": "03_review_question.svg",
+        "sha256": "6b13db70403ba0229236f9dc36b35fa1529d4cee918a274808e0e809e6b7303d"
+      },
+      {
+        "file": "04_three_prompts.svg",
+        "sha256": "ddca68629ee433fc74c2b71d2c097a7fcd828cf094630e4be2eb2624f8efa04a"
+      },
+      {
+        "file": "05_system_prompt.svg",
+        "sha256": "af74f54e11a6c59cb8e89c7fc3a2fa7a1c7bba2f1c5abcdd95dc9df89817938a"
+      },
+      {
+        "file": "06_problem.svg",
+        "sha256": "be68cca926e76106f56a486fc5c2724879fc440ea7a2905fd5533660b2d744e2"
+      },
+      {
+        "file": "07_global_prompt.svg",
+        "sha256": "62e5179a471df17ec1165e1fa452fd210e30019e558f005be8fcc3f544f6493e"
+      },
+      {
+        "file": "08_more_global.svg",
+        "sha256": "57630b56248bef5197e822438ea1d8107beeba8d01d4de3b5f7d04f1a82b049e"
+      },
+      {
+        "file": "09_summary.svg",
+        "sha256": "5cc2a8eabac6a76cd32a2997b8e3355862149e5dfa0359537cafd285baa3f83d"
+      },
+      {
+        "file": "10_practice.svg",
+        "sha256": "4c1d451955b0dc0c266ecb59c5d91bdb6a2fdcef4b0056302694d89599c2d11d"
+      }
+    ]
+  },
+  "summary": {
+    "total": 10,
+    "passed": 4,
+    "warnings": 6,
+    "errors": 0
+  },
+  "issue_types": {},
+  "categories": {
+    "blocking": {
+      "count": 0,
+      "issues": []
+    },
+    "introduced": {
+      "count": 6,
+      "issues": [
+        {
+          "file": "01_cover.svg",
+          "message": "Detected 1 paragraph-like line run(s) split across sibling <text> elements (<g id=\"cover-visual\"> x=750.0, y=356.0..428.0, 3 lines). If each run is one prose paragraph, combine it into one <text>: keep its first line as direct text and use direct <tspan> children with the parent x and positive relative dy values for later lines. An all-<tspan> form may start with dy=\"0\". Keep semantically independent text frames separate."
+        },
+        {
+          "file": "02_goal.svg",
+          "message": "<text> (x=48, y=216; text='让 AI 记住“你是谁、守什么规矩”') exceeds <g id=\"goal-head\"> data-pptx-bounds on the vertical axis: content (48.0, 195.6)-(458.7, 224.4), container (48.0, 80.0)-(1232.0, 220.0), overflow horizontal 0.0%, vertical 3.1%; expand the root module bounds into available non-overlapping space; otherwise reflow the text"
+        },
+        {
+          "file": "03_review_question.svg",
+          "message": "Cannot verify root viewBox bounds for visible text with unsupported or unresolved geometry: <text> (x=152, y=300; text='DeepSeek 模型，怎么知道自己叫 …'); use supported explicit text positioning when page fit matters"
+        },
+        {
+          "file": "05_system_prompt.svg",
+          "message": "<text> (x=48, y=224; text='软件系统自带的“自我介绍”') exceeds <g id=\"p05-head\"> data-pptx-bounds on the vertical axis: content (48.0, 203.6)-(371.2, 232.4), container (48.0, 80.0)-(1232.0, 230.0), overflow horizontal 0.0%, vertical 1.6%; expand the root module bounds into available non-overlapping space; otherwise reflow the text"
+        },
+        {
+          "file": "06_problem.svg",
+          "message": "<text> (x=48, y=226; text='生成贪吃蛇时：代码文件、脚本文件东一块西…') exceeds <g id=\"p06-head\"> data-pptx-bounds on the vertical axis: content (48.0, 207.3)-(747.6, 233.7), container (48.0, 80.0)-(1232.0, 230.0), overflow horizontal 0.0%, vertical 2.5%; expand the root module bounds into available non-overlapping space; otherwise reflow the text"
+        },
+        {
+          "file": "07_global_prompt.svg",
+          "message": "<text> (x=48, y=224; text='你给 AI 立的“长期规矩”，每次回答都…') exceeds <g id=\"p07-head\"> data-pptx-bounds on the vertical axis: content (48.0, 203.6)-(571.6, 232.4), container (48.0, 80.0)-(1232.0, 230.0), overflow horizontal 0.0%, vertical 1.6%; expand the root module bounds into available non-overlapping space; otherwise reflow the text"
+        }
+      ]
+    },
+    "inherited": {
+      "count": 0,
+      "issues": []
+    },
+    "source-import": {
+      "count": 0,
+      "summary": {
+        "warning_count": 0,
+        "by_code": {}
+      }
+    }
+  },
+  "drift": {
+    "colors": {
+      "#1D4ED8": [
+        "01_cover.svg",
+        "03_review_question.svg",
+        "04_three_prompts.svg",
+        "06_problem.svg",
+        "07_global_prompt.svg",
+        "08_more_global.svg",
+        "10_practice.svg"
+      ],
+      "#1E40AF": [
+        "03_review_question.svg",
+        "04_three_prompts.svg",
+        "06_problem.svg",
+        "07_global_prompt.svg",
+        "08_more_global.svg",
+        "10_practice.svg"
+      ],
+      "#4B5563": [
+        "06_problem.svg"
+      ],
+      "#6B7280": [
+        "01_cover.svg",
+        "02_goal.svg",
+        "03_review_question.svg",
+        "04_three_prompts.svg",
+        "05_system_prompt.svg",
+        "06_problem.svg",
+        "07_global_prompt.svg",
+        "08_more_global.svg",
+        "09_summary.svg",
+        "10_practice.svg"
+      ],
+      "#9CA3AF": [
+        "01_cover.svg",
+        "02_goal.svg",
+        "03_review_question.svg",
+        "04_three_prompts.svg",
+        "05_system_prompt.svg",
+        "06_problem.svg",
+        "07_global_prompt.svg",
+        "08_more_global.svg",
+        "09_summary.svg",
+        "10_practice.svg"
+      ],
+      "#B45309": [
+        "01_cover.svg",
+        "04_three_prompts.svg",
+        "05_system_prompt.svg",
+        "06_problem.svg",
+        "07_global_prompt.svg",
+        "09_summary.svg",
+        "10_practice.svg"
+      ],
+      "#DBEAFE": [
+        "01_cover.svg",
+        "03_review_question.svg",
+        "04_three_prompts.svg",
+        "06_problem.svg",
+        "07_global_prompt.svg",
+        "08_more_global.svg",
+        "09_summary.svg",
+        "10_practice.svg"
+      ],
+      "#E11D48": [
+        "03_review_question.svg"
+      ],
+      "#E5E7EB": [
+        "01_cover.svg",
+        "02_goal.svg"
+      ],
+      "#FEF3C7": [
+        "01_cover.svg",
+        "04_three_prompts.svg",
+        "06_problem.svg",
+        "07_global_prompt.svg",
+        "09_summary.svg",
+        "10_practice.svg"
+      ]
+    },
+    "fonts": {},
+    "sizes": {
+      "46": [
+        "01_cover.svg"
+      ],
+      "48": [
+        "03_review_question.svg",
+        "08_more_global.svg"
+      ],
+      "56": [
+        "09_summary.svg"
+      ]
+    }
+  },
+  "project_issues": {
+    "template": [],
+    "animation": [],
+    "illustration": [],
+    "communication_trace": [],
+    "pptx_structure": []
+  },
+  "files": [
+    {
+      "file": "01_cover.svg",
+      "path": "C:\\Users\\Administrator\\.pi\\agent\\skills\\ppt-master\\projects\\lesson2-agent_ppt169_20260811\\svg_output\\01_cover.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [
+        "Detected 1 paragraph-like line run(s) split across sibling <text> elements (<g id=\"cover-visual\"> x=750.0, y=356.0..428.0, 3 lines). If each run is one prose paragraph, combine it into one <text>: keep its first line as direct text and use direct <tspan> children with the parent x and positive relative dy values for later lines. An all-<tspan> form may start with dy=\"0\". Keep semantically independent text frames separate."
+      ],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "fonts": [
+          "Microsoft YaHei, Arial, sans-serif"
+        ],
+        "text_elements": 18,
+        "tspan_elements": 0,
+        "contextual_values": {
+          "colors": [
+            "#1D4ED8",
+            "#6B7280",
+            "#9CA3AF",
+            "#B45309",
+            "#DBEAFE",
+            "#E5E7EB",
+            "#FEF3C7"
+          ]
+        },
+        "sparse_typography_sizes": {
+          "46": 1
+        }
+      },
+      "passed": true,
+      "source_sha256": "bd7bffaa4aae45144d4f5e17bedb50cbc8fdf877b7cc6071c5186a6ac1a8740a"
+    },
+    {
+      "file": "02_goal.svg",
+      "path": "C:\\Users\\Administrator\\.pi\\agent\\skills\\ppt-master\\projects\\lesson2-agent_ppt169_20260811\\svg_output\\02_goal.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [
+        "<text> (x=48, y=216; text='让 AI 记住“你是谁、守什么规矩”') exceeds <g id=\"goal-head\"> data-pptx-bounds on the vertical axis: content (48.0, 195.6)-(458.7, 224.4), container (48.0, 80.0)-(1232.0, 220.0), overflow horizontal 0.0%, vertical 3.1%; expand the root module bounds into available non-overlapping space; otherwise reflow the text"
+      ],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "fonts": [
+          "Microsoft YaHei, Arial, sans-serif"
+        ],
+        "text_elements": 14,
+        "tspan_elements": 0,
+        "contextual_values": {
+          "colors": [
+            "#6B7280",
+            "#9CA3AF",
+            "#E5E7EB"
+          ]
+        }
+      },
+      "passed": true,
+      "source_sha256": "59d65f944f8cf8c6f66ccbf202a6d4015f4b8f8b71b0418b5507efc842ff35e9"
+    },
+    {
+      "file": "03_review_question.svg",
+      "path": "C:\\Users\\Administrator\\.pi\\agent\\skills\\ppt-master\\projects\\lesson2-agent_ppt169_20260811\\svg_output\\03_review_question.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [
+        "Cannot verify root viewBox bounds for visible text with unsupported or unresolved geometry: <text> (x=152, y=300; text='DeepSeek 模型，怎么知道自己叫 …'); use supported explicit text positioning when page fit matters"
+      ],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "fonts": [
+          "Microsoft YaHei, Arial, sans-serif"
+        ],
+        "text_elements": 13,
+        "tspan_elements": 1,
+        "contextual_values": {
+          "colors": [
+            "#1D4ED8",
+            "#1E40AF",
+            "#6B7280",
+            "#9CA3AF",
+            "#DBEAFE",
+            "#E11D48"
+          ]
+        },
+        "sparse_typography_sizes": {
+          "48": 2
+        }
+      },
+      "passed": true,
+      "source_sha256": "6b13db70403ba0229236f9dc36b35fa1529d4cee918a274808e0e809e6b7303d"
+    },
+    {
+      "file": "04_three_prompts.svg",
+      "path": "C:\\Users\\Administrator\\.pi\\agent\\skills\\ppt-master\\projects\\lesson2-agent_ppt169_20260811\\svg_output\\04_three_prompts.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "fonts": [
+          "Microsoft YaHei, Arial, sans-serif"
+        ],
+        "text_elements": 13,
+        "tspan_elements": 0,
+        "contextual_values": {
+          "colors": [
+            "#1D4ED8",
+            "#1E40AF",
+            "#6B7280",
+            "#9CA3AF",
+            "#B45309",
+            "#DBEAFE",
+            "#FEF3C7"
+          ]
+        }
+      },
+      "passed": true,
+      "source_sha256": "ddca68629ee433fc74c2b71d2c097a7fcd828cf094630e4be2eb2624f8efa04a"
+    },
+    {
+      "file": "05_system_prompt.svg",
+      "path": "C:\\Users\\Administrator\\.pi\\agent\\skills\\ppt-master\\projects\\lesson2-agent_ppt169_20260811\\svg_output\\05_system_prompt.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [
+        "<text> (x=48, y=224; text='软件系统自带的“自我介绍”') exceeds <g id=\"p05-head\"> data-pptx-bounds on the vertical axis: content (48.0, 203.6)-(371.2, 232.4), container (48.0, 80.0)-(1232.0, 230.0), overflow horizontal 0.0%, vertical 1.6%; expand the root module bounds into available non-overlapping space; otherwise reflow the text"
+      ],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "fonts": [
+          "Microsoft YaHei, Arial, sans-serif"
+        ],
+        "text_elements": 11,
+        "tspan_elements": 0,
+        "contextual_values": {
+          "colors": [
+            "#6B7280",
+            "#9CA3AF",
+            "#B45309"
+          ]
+        }
+      },
+      "passed": true,
+      "source_sha256": "af74f54e11a6c59cb8e89c7fc3a2fa7a1c7bba2f1c5abcdd95dc9df89817938a"
+    },
+    {
+      "file": "06_problem.svg",
+      "path": "C:\\Users\\Administrator\\.pi\\agent\\skills\\ppt-master\\projects\\lesson2-agent_ppt169_20260811\\svg_output\\06_problem.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [
+        "<text> (x=48, y=226; text='生成贪吃蛇时：代码文件、脚本文件东一块西…') exceeds <g id=\"p06-head\"> data-pptx-bounds on the vertical axis: content (48.0, 207.3)-(747.6, 233.7), container (48.0, 80.0)-(1232.0, 230.0), overflow horizontal 0.0%, vertical 2.5%; expand the root module bounds into available non-overlapping space; otherwise reflow the text"
+      ],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "fonts": [
+          "Microsoft YaHei, Arial, sans-serif"
+        ],
+        "text_elements": 12,
+        "tspan_elements": 0,
+        "contextual_values": {
+          "colors": [
+            "#1D4ED8",
+            "#1E40AF",
+            "#4B5563",
+            "#6B7280",
+            "#9CA3AF",
+            "#B45309",
+            "#DBEAFE",
+            "#FEF3C7"
+          ]
+        }
+      },
+      "passed": true,
+      "source_sha256": "be68cca926e76106f56a486fc5c2724879fc440ea7a2905fd5533660b2d744e2"
+    },
+    {
+      "file": "07_global_prompt.svg",
+      "path": "C:\\Users\\Administrator\\.pi\\agent\\skills\\ppt-master\\projects\\lesson2-agent_ppt169_20260811\\svg_output\\07_global_prompt.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [
+        "<text> (x=48, y=224; text='你给 AI 立的“长期规矩”，每次回答都…') exceeds <g id=\"p07-head\"> data-pptx-bounds on the vertical axis: content (48.0, 203.6)-(571.6, 232.4), container (48.0, 80.0)-(1232.0, 230.0), overflow horizontal 0.0%, vertical 1.6%; expand the root module bounds into available non-overlapping space; otherwise reflow the text"
+      ],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "fonts": [
+          "Microsoft YaHei, Arial, sans-serif"
+        ],
+        "text_elements": 12,
+        "tspan_elements": 0,
+        "contextual_values": {
+          "colors": [
+            "#1D4ED8",
+            "#1E40AF",
+            "#6B7280",
+            "#9CA3AF",
+            "#B45309",
+            "#DBEAFE",
+            "#FEF3C7"
+          ]
+        }
+      },
+      "passed": true,
+      "source_sha256": "62e5179a471df17ec1165e1fa452fd210e30019e558f005be8fcc3f544f6493e"
+    },
+    {
+      "file": "08_more_global.svg",
+      "path": "C:\\Users\\Administrator\\.pi\\agent\\skills\\ppt-master\\projects\\lesson2-agent_ppt169_20260811\\svg_output\\08_more_global.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "fonts": [
+          "Microsoft YaHei, Arial, sans-serif"
+        ],
+        "text_elements": 15,
+        "tspan_elements": 0,
+        "contextual_values": {
+          "colors": [
+            "#1D4ED8",
+            "#1E40AF",
+            "#6B7280",
+            "#9CA3AF",
+            "#DBEAFE"
+          ]
+        },
+        "sparse_typography_sizes": {
+          "48": 2
+        }
+      },
+      "passed": true,
+      "source_sha256": "57630b56248bef5197e822438ea1d8107beeba8d01d4de3b5f7d04f1a82b049e"
+    },
+    {
+      "file": "09_summary.svg",
+      "path": "C:\\Users\\Administrator\\.pi\\agent\\skills\\ppt-master\\projects\\lesson2-agent_ppt169_20260811\\svg_output\\09_summary.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "fonts": [
+          "Microsoft YaHei, Arial, sans-serif"
+        ],
+        "text_elements": 11,
+        "tspan_elements": 0,
+        "contextual_values": {
+          "colors": [
+            "#6B7280",
+            "#9CA3AF",
+            "#B45309",
+            "#DBEAFE",
+            "#FEF3C7"
+          ]
+        },
+        "sparse_typography_sizes": {
+          "56": 1
+        }
+      },
+      "passed": true,
+      "source_sha256": "5cc2a8eabac6a76cd32a2997b8e3355862149e5dfa0359537cafd285baa3f83d"
+    },
+    {
+      "file": "10_practice.svg",
+      "path": "C:\\Users\\Administrator\\.pi\\agent\\skills\\ppt-master\\projects\\lesson2-agent_ppt169_20260811\\svg_output\\10_practice.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "fonts": [
+          "Microsoft YaHei, Arial, sans-serif"
+        ],
+        "text_elements": 15,
+        "tspan_elements": 0,
+        "contextual_values": {
+          "colors": [
+            "#1D4ED8",
+            "#1E40AF",
+            "#6B7280",
+            "#9CA3AF",
+            "#B45309",
+            "#DBEAFE",
+            "#FEF3C7"
+          ]
+        }
+      },
+      "passed": true,
+      "source_sha256": "4c1d451955b0dc0c266ecb59c5d91bdb6a2fdcef4b0056302694d89599c2d11d"
+    }
+  ]
+}

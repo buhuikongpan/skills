@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-pptx-page-role="content" font-family="Microsoft YaHei, Arial, sans-serif">
+  <rect x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+  <rect id="page-top-bar" data-pptx-role="decoration" x="0" y="0" width="1280" height="8" fill="#2456A6"/>
+
+  <g id="q-head" data-pptx-bounds="48 80 1184 120">
+    <text x="48" y="112" font-size="20" fill="#6B7280" letter-spacing="2">第一讲 · 开场</text>
+    <text x="48" y="172" font-size="42" font-weight="bold" fill="#1F2937">先问你一个问题</text>
+  </g>
+
+  <!-- 左栏：豆包聊天框示意 -->
+  <g id="q-chat" data-pptx-bounds="88 150 340 520">
+    <rect x="88" y="150" width="340" height="480" rx="28" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="2"/>
+    <text x="258" y="196" font-size="22" font-weight="bold" fill="#1F2937" text-anchor="middle">豆包</text>
+    <line x1="108" y1="214" x2="408" y2="214" stroke="#F1F5F9" stroke-width="2"/>
+    <rect x="108" y="226" width="300" height="336" rx="16" fill="#F8FAFC"/>
+    <g id="user-bubble">
+      <rect x="250" y="244" width="140" height="54" rx="18" fill="#2456A6"/>
+      <text x="264" y="278" font-size="16" fill="#FFFFFF">帮我写一份周报</text>
+    </g>
+    <g id="ai-bubble-1">
+      <rect x="120" y="318" width="212" height="54" rx="18" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+      <text x="136" y="352" font-size="16" fill="#1F2937">好的，这是整理好的周报</text>
+    </g>
+    <g id="ai-bubble-2">
+      <rect x="120" y="388" width="252" height="102" rx="18" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+      <text x="136" y="420" font-size="16" fill="#1F2937">工作内容：本周完成项目汇报</text>
+      <text x="136" y="450" font-size="16" fill="#1F2937">成果：按时交付 ✓</text>
+      <text x="136" y="480" font-size="16" fill="#1F2937">下周计划：优化流程</text>
+    </g>
+    <rect x="108" y="578" width="240" height="44" rx="22" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+    <text x="124" y="606" font-size="16" fill="#9CA3AF">输入你的问题…</text>
+    <circle cx="366" cy="600" r="20" fill="#2456A6"/>
+    <text x="366" y="607" font-size="16" fill="#FFFFFF" text-anchor="middle">➤</text>
+    <text x="258" y="672" font-size="16" fill="#9CA3AF" text-anchor="middle">你天天在用的聊天 App</text>
+  </g>
+
+  <!-- 右栏：问题与引导 -->
+  <g id="q-side" data-pptx-bounds="480 190 752 400">
+    <g id="q-mark">
+      <!-- icon: tabler-outline/help-circle -->
+  <g transform="translate(480, 196) scale(2.16667)" fill="none" stroke="#F59E0B" stroke-width="2">
+    <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
+    <path d="M12 16v.01" />
+    <path d="M12 13a2 2 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483" />
+  </g>
+      <text x="548" y="234" font-size="24" fill="#6B7280">你其实天天在用 AI</text>
+    </g>
+    <text x="480" y="304" font-size="24" fill="#1F2937">豆包、DeepSeek……这些 AI 手机 App 你大概率用过</text>
+    <text x="480" y="368" font-size="26" font-weight="bold" fill="#2456A6">但「智能体（Agent）」呢？用过的人其实还不多</text>
+    <line x1="480" y1="420" x2="1232" y2="420" stroke="#E5E7EB" stroke-width="1"/>
+    <text x="480" y="470" font-size="24" fill="#1F2937">这节课就讲清楚两件事：</text>
+    <text x="520" y="522" font-size="24" fill="#1F2937">①　智能体到底是什么</text>
+    <text x="520" y="572" font-size="24" fill="#1F2937">②　它和聊天 AI 差在哪里</text>
+  </g>
+
+  <g id="q-footer" data-pptx-bounds="48 668 1184 36">
+    <text x="48" y="692" font-size="16" fill="#9CA3AF">AI Agent 新手实践课 · 演讲人：小小磐</text>
+    <text x="1232" y="692" font-size="16" fill="#9CA3AF" text-anchor="end">03</text>
+  </g>
+</svg>

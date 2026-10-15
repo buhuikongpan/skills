@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>resume-writer · 简历预览编辑器</title>
+<style>
+  :root{--accent:#2563eb;--ok:#059669;--warn:#f59e0b;--danger:#dc2626;--bg:#eef1f6;--panel:#fff;--line:#e5e7eb;--txt:#111827;--mut:#6b7280}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--txt)}
+  header{background:var(--panel);border-bottom:1px solid var(--line);padding:10px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:40}
+  header h1{font-size:15px;margin:0;font-weight:600;display:flex;align-items:center;gap:6px}
+  header .hint{font-size:12px;color:var(--mut)}
+  .sp{flex:1}
+  select{padding:6px 10px;border:1px solid var(--line);border-radius:6px;font-size:13px;background:#fff}
+  button{border:none;border-radius:6px;padding:8px 14px;font-size:13px;cursor:pointer;background:#e5e7eb;color:#111}
+  button.primary{background:var(--accent);color:#fff}
+  button.ok{background:var(--ok);color:#fff}
+  button.danger{background:var(--danger);color:#fff}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  button:hover:not(:disabled){opacity:.9}
+
+  #wrap{display:flex;height:calc(100vh - 54px)}
+  /* 中间大画布 */
+  #canvasWrap{flex:1;overflow:auto;background:#cbd5e1;display:flex;justify-content:center;align-items:flex-start;padding:28px}
+  #svgHost{background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.22);flex-shrink:0}
+  #svgHost svg{display:block;width:auto;height:86vh}
+  /* SVG 元素交互态 */
+  #svgHost [data-edit-target]{cursor:pointer}
+  #svgHost [data-edit-target]:hover{outline:2px dashed var(--accent);outline-offset:1px}
+  #svgHost [data-edit-target].selected{outline:2px solid #2563eb;outline-offset:1px}
+  #svgHost [data-edit-target].has-anno{outline:2px solid var(--danger)}
+  #svgHost text.editing{outline:2px dashed var(--warn)}
+
+  /* 右侧批注/属性栏 */
+  #side{width:350px;max-width:40vw;background:var(--panel);border-left:1px solid var(--line);padding:16px;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+  #side h2{font-size:12px;margin:0;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--line);padding-bottom:6px}
+  .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  #annoText{width:100%;min-height:78px;border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-size:13px;font-family:inherit;resize:vertical}
+  #annoText:focus{outline:2px solid var(--accent);outline-offset:1px}
+  .anno-item{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12.5px}
+  .anno-item .head{display:flex;justify-content:space-between;align-items:center}
+  .anno-item .id{font-weight:600;color:var(--accent);font-size:11px;word-break:break-all}
+  .anno-item .txt{color:var(--txt);margin-top:4px}
+  .anno-item .x{color:var(--danger);cursor:pointer;background:none;border:none;font-size:14px;padding:0}
+  .empty{color:#9ca3af;font-size:12px;text-align:center;padding:14px}
+  #hint-steps{font-size:12.5px;color:#374151;line-height:1.7;background:#f9fafb;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+  #hint-steps b{color:var(--accent)}
+  .props-field{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;margin:4px 0}
+  .props-field input{width:110px;padding:4px 6px;border:1px solid var(--line);border-radius:5px;font-size:12px}
+  #status{font-size:12px;color:var(--ok);min-height:16px}
+  #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:9px 18px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .25s;z-index:99;pointer-events:none;max-width:80vw}
+  #toast.show{opacity:1}
+  #loading{position:fixed;inset:0;background:rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--mut);z-index:100}
+</style>
+</head>
+<body>
+<div id="loading">正在加载简历预览…</div>
+
+<header>
+  <h1>📄 简历预览编辑器</h1>
+  <span class="hint">点选文字可内联改字 · 按住拖动可移动 · 右侧写批注给 AI</span>
+  <div class="sp"></div>
+  <label class="hint">简历：</label>
+  <select id="fileSel"><option value="">加载中…</option></select>
+</header>
+
+<div id="wrap">
+  <div id="canvasWrap"><div id="svgHost" class="empty">选择左侧简历文件。</div></div>
+  <div id="side">
+    <h2>怎么操作</h2>
+    <div id="hint-steps">
+      1. 选简历文件加载预览<br>
+      2. 点选一段文字 → 直接改字；按住拖动可移动位置<br>
+      3. 想交给 AI 改的，选中后右侧写批注 → <b>Add 暂存</b><br>
+      4. 点 <b>Apply 写回文件</b> 保存全部改动<br>
+      5. 回聊天说"应用批注"，AI 据此返工
+    </div>
+
+    <h2>当前选择</h2>
+    <div id="selInfo" class="empty">在预览上点选元素（文字/整段）。</div>
+    <div id="propsBox" style="display:none"></div>
+
+    <h2>批注（给 AI 的修改说明）</h2>
+    <textarea id="annoText" placeholder="例：把 QPS 改成系统延迟 / 这段往上放 / 删掉第三段 / 优化这个数字的表述..."></textarea>
+    <button id="btnAddAnno" class="primary" style="width:100%">➕ Add 暂存批注</button>
+
+    <h2>批注清单</h2>
+    <div id="annoList"><div class="empty">暂无。</div></div>
+
+    <div style="display:flex;gap:8px">
+      <button id="btnUndo" class="danger" disabled>↩ 撤销拖拽</button>
+      <button id="btnApply" class="ok" style="flex:1">💾 Apply 写回文件</button>
+    </div>
+    <button id="btnExit" class="danger" style="width:100%">退出预览（停服务）</button>
+    <div id="status"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ============================================================
+   聚焦版简历预览编辑器：
+   - 服务端将 SVG 内嵌返回（绕开浏览器本地文件限制，保证加载）
+   - 点选 → 内联改字；按住拖动 → 移动元素
+   - 右侧批注暂存 + Apply 写回
+   批注契约: data-edit-target + data-edit-annotation（对齐 ppt-master）
+   ============================================================ */
+const $=id=>document.getElementById(id);
+let svgHost, svg, curSrc=null, selected=null, drag=null;
+const annoMap=new Map();       // id -> text
+const moveHistory=[];          // 拖拽撤销栈
+
+const SAVE_ATTRS=['data-edit-target','data-edit-annotation'];
+const EDITABLE_ATTRS=['font-size','font-family','font-weight','x','y','fill','text-anchor','opacity'];
+
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),2000);}
+
+async function loadFiles(){
+  try{
+    const r=await fetch('/api/slides'); const {files}=await r.json();
+    const sel=$('fileSel');
+    sel.innerHTML = files.length===0
+      ? '<option value="">（没有可编辑的 SVG，先生成简历或加载 SVG 预览）</option>'
+      : files.filter(f=>/\.svg$/i.test(f.name)).map(f=>`<option value="${encodeURIComponent(f.path)}">${f.name}</option>`).join('');
+    if($('loading'))$('loading').style.display='none';
+    const svgs=files.filter(f=>/\.svg$/i.test(f.name));
+    if(svgs.length) openFile(svgs[0]);
+    else setInfo('请先在你的简历工作区生成 .svg 预览文件');
+  }catch(e){ if($('loading'))$('loading').style.display='none'; setInfo('加载文件列表失败'); }
+}
+
+async function openFile(meta){
+  curSrc={path:meta.path, name:meta.name};
+  document.title='简历预览 · '+meta.name;
+  try{
+    const r=await fetch('/api/slide?path='+encodeURIComponent(meta.path));
+    const d=await r.json();
+    if(!d.svg){ setInfo('该文件不是 SVG 预览，请选择 .svg 文件'); return; }
+    // 服务端直接内嵌 svg 字符串 → 无需浏览器读本机文件，绕开诊断模式限制
+    svgHost=$('svgHost'); svgHost.innerHTML=d.svg; svgHost.classList.remove('empty');
+    svg=svgHost.querySelector('svg');
+    if(!svg){ setInfo('未找到 <svg> 根节点'); return; }
+    svg.setAttribute('width','100%');
+    // 恢复已知批注
+    annoMap.clear();
+    (d.annotations||[]).forEach(a=>{ if(a.element_id) annoMap.set(a.element_id, a.annotation); });
+    bindTargets();
+    renderAnnoList();
+    clearSel();
+    toast('已加载：'+meta.name);
+  }catch(e){ setInfo('加载失败：'+e.message); }
+}
+
+// ============ 点选 / 内联改字 / 拖动 ============
+function bindTargets(){
+  // 只让"文本类"或已带 data-edit-target 的元素可交互
+  const els=[];
+  svg.querySelectorAll('*').forEach(el=>{
+    const tag=el.tagName.toLowerCase();
+    const isTextt=(tag==='text'||tag==='tspan');
+    if(isTextt || el.dataset.editTarget==='true' || el.dataset.editAnnotation){
+      if(!isTextt && !el.dataset.editTarget && el.dataset.editAnnotation){ el.dataset.editTarget='true'; }
+      if(isTextt && el.dataset.editTarget!=='true'){ el.dataset.editTarget='true'; }
+      els.push(el);
+    }
+  });
+  els.forEach(el=>{
+    el.dataset.editTarget='true';
+    el.classList.add('sel-item');
+    if(annoMap.has(el.id)) el.classList.add('has-anno');
+    el.addEventListener('mousedown',down);
+  });
+  // 空白处点选清除
+  svg.addEventListener('mousedown',e=>{ if(e.target===svg||e.target===svgHost) clearSel(); });
+}
+function down(e){
+  e.preventDefault(); e.stopPropagation();
+  const el=e.currentTarget;
+  if(el!==selected){ select(el); }
+  // 拖动移动（任意元素）：记录起始位移，全程相对它累加，避免重复叠加
+  drag={start:{x:e.clientX,y:e.clientY},moved:false,el,baseTx:readTranslate(el)[0],baseTy:readTranslate(el)[1]};
+  window.addEventListener('mousemove',move);
+  window.addEventListener('mouseup',up);
+}
+function readTranslate(el){
+  const tr=el.getAttribute('transform')||'';
+  const m=tr.match(/translate\(([-\d.]+)[ ,]+([-\d.]+)\)/);
+  return m?[parseFloat(m[1]),parseFloat(m[2])]:[0,0];
+}
+function move(e){
+  if(!drag)return;
+  const dx=e.clientX-drag.start.x, dy=e.clientY-drag.start.y;
+  if(!drag.moved && Math.hypot(dx,dy)>=3) drag.moved=true;
+  if(!drag.moved)return;
+  const el=drag.el;
+  applyLocalMove(el,dx,dy);
+  e.preventDefault();
+}
+function up(e){
+  if(!drag)return;
+  const dx=e.clientX-drag.start.x, dy=e.clientY-drag.start.y;
+  if(drag.moved){ moveHistory.push({id:drag.el.id,sx:drag.baseTx,sy:drag.baseTy}); $('btnUndo').disabled=false; }
+  window.removeEventListener('mousemove',move);
+  window.removeEventListener('mouseup',up);
+  drag=null;
+}
+function applyLocalMove(el,dx,dy){
+  // 用 translate 相对起始位移设置到 transform，保持非破坏
+  el.setAttribute('transform',`translate(${+(drag.baseTx+dx).toFixed(2)} ${+(drag.baseTy+dy).toFixed(2)})`);
+}
+function select(el){
+  clearSel();
+  selected=el; el.classList.add('selected');
+  const tag=el.tagName.toLowerCase();
+  const piece=shrink(el.textContent||'');
+  const si=$('selInfo'); si.className=''; si.innerHTML='已选：&lt;'+escapeHtml(tag)+'&gt; <span class="id">'+escapeHtml(el.id||'')+'</span>'+(piece?'<div>“'+escapeHtml(piece)+'”</div>':'');
+  $('propsBox').style.display='block';
+  renderProps(el);
+  $('annoText').value = annoMap.get(el.id)||'';
+}
+function clearSel(){ if(selected){selected.classList.remove('selected');} selected=null; $('selInfo').className='empty'; $('selInfo').textContent='在预览上点选元素。'; $('propsBox').style.display='none'; $('annoText').value=''; }
+
+// 双击文本进入内联编辑
+document.addEventListener('dblclick',e=>{
+  const el=e.target.closest && e.target.closest('[data-edit-target]');
+  if(!el||!el.ownerSVGElement)return;
+  const tag=el.tagName.toLowerCase();
+  if(tag!=='text' && tag!=='tspan')return;
+  inlineEdit(el);
+});
+function inlineEdit(textEl){
+  const b=textEl.getBBox();
+  const orig=textEl.textContent||'';
+  textEl.textContent='';
+  const fo=document.createElementNS('http://www.w3.org/2000/svg','foreignObject');
+  fo.setAttribute('x',b.x); fo.setAttribute('y',Math.max(0,b.y-4));
+  fo.setAttribute('width',Math.max(180,b.width+50)); fo.setAttribute('height',40);
+  const input=document.createElementNS('http://www.w3.org/1999/xhtml','input');
+  input.type='text'; input.value=orig;
+  input.style.cssText='width:100%;font-size:16px;padding:2px 6px;border:2px solid #2563eb;border-radius:4px;outline:none';
+  fo.appendChild(input);
+  (textEl.parentNode||svg).appendChild(fo);
+  input.focus(); input.select();
+  const finish=(val)=>{ textEl.textContent=val; fo.remove(); };
+  input.addEventListener('blur',()=>finish(input.value.trim()||orig));
+  input.addEventListener('keydown',ev=>{
+    if(ev.key==='Enter'){ finish(input.value.trim()||orig); ev.preventDefault(); }
+    if(ev.key==='Escape'){ finish(orig); }
+  });
+}
+function shrink(s){ s=(s||'').replace(/\s+/g,' ').trim(); return s.length>40?s.slice(0,40)+'…':s; }
+
+// ============ 属性栏（确定性微调，无需AI） ============
+function renderProps(el){
+  const box=$('propsBox');
+  const tag=el.tagName.toLowerCase();
+  let html='';
+  // 文本：可改字号
+  if(tag==='text'||tag==='tspan'){
+    html+=field('字号','font-size');
+    html+=field('颜色','fill');
+    html+=field('字重','font-weight');
+    html+=field('x','x'); html+=field('y','y');
+  }
+  box.innerHTML = html||'<div class="empty">无可调属性</div>';
+  // 绑定
+  box.querySelectorAll('.props-field').forEach(f=>{
+    const key=f.dataset.key; const input=f.querySelector('input');
+    input.value = el.getAttribute(key)||'';
+    input.onchange=()=>{ el.setAttribute(key,input.value); pendingDirty=true; };
+  });
+}
+function field(label,key){
+  return `<div class="props-field" data-key="${key}"><span>${label}</span><input type="text"></div>`;
+}
+let pendingDirty=false;
+
+// ============ 批注管理 ============
+let stagedAnno=new Set(); // id 列表，暂存但未写盘
+$('btnAddAnno').addEventListener('click',()=>{
+  if(!selected){toast('先点选一段文字');return;}
+  const id=selected.id||(selected.id='el-'+Math.random().toString(36).slice(2,7));
+  const val=$('annoText').value.trim();
+  if(!val){toast('批注不能为空');return;}
+  annoMap.set(id,val); selected.classList.add('has-anno'); stagedAnno.add(id);
+  renderAnnoList(); toast('已暂存批注，点 Apply 写回');
+});
+function renderAnnoList(){
+  const list=$('annoList');
+  if(annoMap.size===0){list.innerHTML='<div class="empty">暂无。</div>';return;}
+  list.innerHTML='';
+  annoMap.forEach((txt,id)=>{
+    const d=document.createElement('div');d.className='anno-item';
+    d.innerHTML=`<div class="head"><span class="id">${escapeHtml(id)}</span><button class="x" title="删除">✕</button></div><div class="txt">${escapeHtml(txt)}</div>`;
+    d.querySelector('.x').onclick=()=>{ annoMap.delete(id); const el=svg&&svg.querySelector('#'+CSS.escape(id)); if(el)el.classList.remove('has-anno'); renderAnnoList(); };
+    list.appendChild(d);
+  });
+}
+
+// ============ Apply 写回 / Undo / Exit ============
+$('btnApply').addEventListener('click',async()=>{
+  if(!curSrc){toast('未加载文件');return;}
+  if(!curSrc.path.toLowerCase().endsWith('.svg')){ toast('批注写回仅支持 .svg 文件'); return; }
+  // 1) 整幅 SVG 序列化（捕获拖拽移动 + 内联改字 + 属性改动的最终状态）
+  let svgOk=false;
+  try{
+    if(svg){
+      // 补齐所有暂存批注的 data-edit-annotation 到元素上（保证序列化包含批注）
+      annoMap.forEach((txt,id)=>{
+        const el=svg.querySelector('#'+CSS.escape(id));
+        if(el){ el.setAttribute('data-edit-target','true'); el.setAttribute('data-edit-annotation',txt); }
+      });
+      const nowSvg=new XMLSerializer().serializeToString(svg);
+      const r=await fetch('/api/save-svg',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({path:curSrc.path, svg:nowSvg})});
+      const j=await r.json();
+      svgOk=j.ok;
+      if(j.ok && Array.isArray(j.annotations)){ /* 服务端已确认批注 */ }
+    }
+  }catch(e){ toast('保存 SVG 失败:'+e.message); return; }
+
+  // 2) 逐条批注写盘（联动确认）
+  if(!svgOk){ toast('SVG 保存失败'); return; }
+
+  // 3) 清理内存暂存态
+  pendingDirty=false;
+  moveHistory.length=0; $('btnUndo').disabled=true;
+  toast('已写回复文件。回聊天说"应用批注"让 AI 按批注返工');
+});
+
+$('btnUndo').addEventListener('click',()=>{
+  const step=moveHistory.pop();
+  if(step){ const el=svg&&svg.querySelector('#'+CSS.escape(step.id)); if(el){ el.setAttribute('transform',`translate(${step.sx||0} ${step.sy||0})`); } }
+  if(moveHistory.length===0)$('btnUndo').disabled=true;
+  toast('已撤销上次移动');
+});
+
+$('btnExit').addEventListener('click',()=>{fetch('/api/shutdown',{method:'POST'}).then(()=>{document.body.innerHTML='<div style="padding:40px;text-align:center;font-size:15px;color:#6b7280">已停止预览服务，可关闭本页。</div>';});});
+
+$('fileSel').addEventListener('change',async()=>{const p=decodeURIComponent($('fileSel').value);if(p)openFile({path:p,name:p.split('/').pop()});});
+
+function setInfo(m){ if($('loading'))$('loading').style.display='none'; const ho=$('svgHost'); if(ho)ho.innerHTML='<div class="empty">'+escapeHtml(m)+'</div>'; svg=null; }
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+loadFiles();
+</script>
+</body>
+</html>

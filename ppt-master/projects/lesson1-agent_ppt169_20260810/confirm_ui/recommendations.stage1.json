@@ -1,0 +1,13 @@
+{
+  "stage": "stage1",
+  "lang": "zh",
+  "primary_language": "zh-CN",
+  "recommend": { "canvas": "ppt169" },
+  "audience": { "value": "完全零基础的 AI 新手（萌新）：用过豆包、DeepSeek 等聊天 AI，但没接触过智能体，对技术名词有畏惧感，需要通俗比喻讲解" },
+  "communication_intent": { "value": "教学启蒙：向零基础观众讲清楚“什么是智能体（Agent）”，祛除神秘感；先建立“智能体 = 会聊天的 AI（大脑）+ 工具（手脚）”的底层认知，为后续实操环节铺垫" },
+  "audience_outcome": { "value": "学员听完能用大白话向别人解释“智能体和聊天 AI 的区别”，能说出智能体的核心特征是“有工具、能执行”，并对接下来的实操不再害怕" },
+  "core_message": { "value": "智能体 = 大模型（大脑）+ 工具（手脚）；聊天 AI 只是“只会说话的植物人”，智能体能真正执行动作、产出文件" },
+  "delivery_context": { "value": "主要为有演讲人（小小磐）的视频讲解，配合实操视频演示；次要为学员课后回顾的课程资料" },
+  "artifact_afterlife": { "value": "系列课第一节的存档与复习资料，版式风格将延续到后续各节，保持全系列统一" },
+  "content_divergence": { "value": "" }
+}

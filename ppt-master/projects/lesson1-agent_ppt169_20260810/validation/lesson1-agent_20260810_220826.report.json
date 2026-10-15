@@ -1,0 +1,237 @@
+{
+  "schema": "ppt-master.pptx-postflight-report.v1",
+  "status": "passed-with-warnings",
+  "output": {
+    "path": "C:\\Users\\Administrator\\.pi\\agent\\skills\\ppt-master\\projects\\lesson1-agent_ppt169_20260810\\exports\\lesson1-agent_20260810_220826.pptx",
+    "bytes": 51418
+  },
+  "source": {
+    "svg_slide_count": 12,
+    "layout_definition_count": 0,
+    "fingerprint": {
+      "algorithm": "sha256",
+      "digest": "bbcec9fef78b55a5c2a49839d15b60ff4a6f5d79959d4cfda1d3dd4d9eb1fb90",
+      "file_count": 12,
+      "files": [
+        {
+          "file": "01_cover.svg",
+          "sha256": "7c3d020b2f9629967c2240cd754cd77d5dc99cdb13c69cd212c2bfd4136cf3f8"
+        },
+        {
+          "file": "02_goal.svg",
+          "sha256": "23344ab9548f9cc45308860f24397e70073acb31b8a6b5599f16722795cd155f"
+        },
+        {
+          "file": "03_question.svg",
+          "sha256": "b737eaed9b99f850baedaef45defc8f4988257439ebdbd033e88d817d90da7aa"
+        },
+        {
+          "file": "04_chatbot_essence.svg",
+          "sha256": "da33eb66eb9cfef6db16652428cc73b4866f3b10101cfed4d182b97815fde5f1"
+        },
+        {
+          "file": "05_record_book.svg",
+          "sha256": "16ba27198d8ad11262e00abd4b390bb6f4b6e2b1890a606ea6908a20c1b3f46e"
+        },
+        {
+          "file": "06_key_difference.svg",
+          "sha256": "fd731d232b43d0b9e34d8f7a928dc05cf0dc75411743aa2290dbcfde87aa02d5"
+        },
+        {
+          "file": "07_pi_tools.svg",
+          "sha256": "79848e588790e645d77d5fc2d17312f3b7cb40fe3b1e9f3280e24febb26f7c62"
+        },
+        {
+          "file": "08_bash.svg",
+          "sha256": "96195b972859b45ae54aa1ac0f61f720724451709dcae822b989cfc09774a17a"
+        },
+        {
+          "file": "09_doubt.svg",
+          "sha256": "57fa61443202917394c168a579b698febe7cca33450485e3280494828cfd97e4"
+        },
+        {
+          "file": "10_real_difference.svg",
+          "sha256": "f4c64c49a438fae93e80c361a27bd8bdf7aaab70d8cc007bbde2aa1cc0826038"
+        },
+        {
+          "file": "11_summary.svg",
+          "sha256": "0fe44982f3ff7a0352cf9f0b15ee96d0c6681be841c5764f5eb31760dfb5a5d9"
+        },
+        {
+          "file": "12_practice.svg",
+          "sha256": "b3f86b8ac1716e05ba2f1eb7033991154eb3044fae6fba96f160a237a0f1197b"
+        }
+      ]
+    }
+  },
+  "package": {
+    "zip_integrity": "passed",
+    "corrupt_member": null,
+    "slides": 12,
+    "notes": 0,
+    "masters": 1,
+    "layouts": 1
+  },
+  "checks": {
+    "zip_integrity": "passed",
+    "slide_count": "passed",
+    "internal_relationships": "enforced-at-build",
+    "structured_package": "not-applicable",
+    "transitions": "enforced-at-build",
+    "animations": "enforced-at-build",
+    "quality_gate": "passed",
+    "quality_warnings": "warning",
+    "template_tokens": "passed",
+    "external_images": "passed",
+    "font_portability": "passed"
+  },
+  "quality": {
+    "status": "loaded",
+    "path": "C:\\Users\\Administrator\\.pi\\agent\\skills\\ppt-master\\projects\\lesson1-agent_ppt169_20260810\\validation\\svg_quality_report.json",
+    "schema": "ppt-master.svg-quality-report.v1",
+    "stage": "final",
+    "source_match": "passed",
+    "source_fingerprint": {
+      "algorithm": "sha256",
+      "digest": "bbcec9fef78b55a5c2a49839d15b60ff4a6f5d79959d4cfda1d3dd4d9eb1fb90",
+      "file_count": 12,
+      "files": [
+        {
+          "file": "01_cover.svg",
+          "sha256": "7c3d020b2f9629967c2240cd754cd77d5dc99cdb13c69cd212c2bfd4136cf3f8"
+        },
+        {
+          "file": "02_goal.svg",
+          "sha256": "23344ab9548f9cc45308860f24397e70073acb31b8a6b5599f16722795cd155f"
+        },
+        {
+          "file": "03_question.svg",
+          "sha256": "b737eaed9b99f850baedaef45defc8f4988257439ebdbd033e88d817d90da7aa"
+        },
+        {
+          "file": "04_chatbot_essence.svg",
+          "sha256": "da33eb66eb9cfef6db16652428cc73b4866f3b10101cfed4d182b97815fde5f1"
+        },
+        {
+          "file": "05_record_book.svg",
+          "sha256": "16ba27198d8ad11262e00abd4b390bb6f4b6e2b1890a606ea6908a20c1b3f46e"
+        },
+        {
+          "file": "06_key_difference.svg",
+          "sha256": "fd731d232b43d0b9e34d8f7a928dc05cf0dc75411743aa2290dbcfde87aa02d5"
+        },
+        {
+          "file": "07_pi_tools.svg",
+          "sha256": "79848e588790e645d77d5fc2d17312f3b7cb40fe3b1e9f3280e24febb26f7c62"
+        },
+        {
+          "file": "08_bash.svg",
+          "sha256": "96195b972859b45ae54aa1ac0f61f720724451709dcae822b989cfc09774a17a"
+        },
+        {
+          "file": "09_doubt.svg",
+          "sha256": "57fa61443202917394c168a579b698febe7cca33450485e3280494828cfd97e4"
+        },
+        {
+          "file": "10_real_difference.svg",
+          "sha256": "f4c64c49a438fae93e80c361a27bd8bdf7aaab70d8cc007bbde2aa1cc0826038"
+        },
+        {
+          "file": "11_summary.svg",
+          "sha256": "0fe44982f3ff7a0352cf9f0b15ee96d0c6681be841c5764f5eb31760dfb5a5d9"
+        },
+        {
+          "file": "12_practice.svg",
+          "sha256": "b3f86b8ac1716e05ba2f1eb7033991154eb3044fae6fba96f160a237a0f1197b"
+        }
+      ]
+    },
+    "summary": {
+      "total": 12,
+      "passed": 9,
+      "warnings": 3,
+      "errors": 0
+    },
+    "categories": {
+      "blocking": {
+        "count": 0,
+        "issues": []
+      },
+      "introduced": {
+        "count": 4,
+        "issues": [
+          {
+            "file": "01_cover.svg",
+            "message": "Cannot verify root viewBox bounds for visible text with unsupported or unresolved geometry: <text> (x=48, y=300; text='什么是智能体（Agent）？'); use supported explicit text positioning when page fit matters"
+          },
+          {
+            "file": "01_cover.svg",
+            "message": "<text> (x=168, y=487; text='🧠 像霍金：脑子强，动不了手') exceeds <g id=\"cover-info\"> data-pptx-bounds on the horizontal axis: content (27.0, 470.0)-(309.0, 494.0), container (48.0, 100.0)-(628.0, 640.0), overflow horizontal 3.6%, vertical 0.0%; expand the root module bounds into available non-overlapping space; otherwise reflow the text"
+          },
+          {
+            "file": "03_question.svg",
+            "message": "<text> (x=258, y=672; text='你天天在用的聊天 App') exceeds <g id=\"q-chat\"> data-pptx-bounds on the vertical axis: content (172.0, 658.4)-(344.0, 677.6), container (88.0, 150.0)-(428.0, 670.0), overflow horizontal 0.0%, vertical 1.5%; expand the root module bounds into available non-overlapping space; otherwise reflow the text"
+          },
+          {
+            "file": "04_chatbot_essence.svg",
+            "message": "Cannot verify root viewBox bounds for visible text with unsupported or unresolved geometry: <text> (x=560, y=172; text='我们现在用的 AI 聊天工具，本质是什么…'); use supported explicit text positioning when page fit matters"
+          }
+        ]
+      },
+      "inherited": {
+        "count": 0,
+        "issues": []
+      },
+      "source-import": {
+        "count": 0,
+        "summary": {
+          "warning_count": 0,
+          "by_code": {}
+        }
+      }
+    }
+  },
+  "resources": {
+    "unresolved_template_tokens": [],
+    "fonts": {
+      "stacks": [
+        "Microsoft YaHei, Arial, sans-serif"
+      ],
+      "generic_only_stacks": [],
+      "unsafe_exported_faces": []
+    },
+    "images": {
+      "data_uri": 0,
+      "local": 0,
+      "external": 0,
+      "external_references": []
+    }
+  },
+  "deck_motion": {
+    "transition": {
+      "effect": "fade",
+      "effect_options": {},
+      "duration": 0.4,
+      "auto_advance": null
+    },
+    "animation": {
+      "effect": "none",
+      "effect_request": null,
+      "duration": 0.4,
+      "stagger": 0.5,
+      "trigger": "after-previous"
+    },
+    "cli_overrides": {
+      "transition": false,
+      "transition_duration": false,
+      "auto_advance": false,
+      "animation": false,
+      "animation_duration": false,
+      "animation_stagger": false,
+      "animation_trigger": false
+    },
+    "narration_timings": false
+  },
+  "backup_path": "C:\\Users\\Administrator\\.pi\\agent\\skills\\ppt-master\\projects\\lesson1-agent_ppt169_20260810\\backup\\20260810_220826\\svg_output",
+  "conversion_trace_path": null
+}
