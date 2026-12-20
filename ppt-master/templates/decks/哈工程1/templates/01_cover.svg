@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720"
+  data-pptx-master="heu1_brand_master" data-pptx-master-name="Thesis Defense Brand"
+  data-pptx-layout="cover" data-pptx-layout-name="Cover">
+  <rect id="brand-master-background" x="0" y="0" width="1280" height="720" fill="#F2F2F2" data-pptx-layer="master" data-pptx-editable="false"/>
+  <rect id="cover-logo-shadow" x="418" y="145" width="444" height="8" fill="#000000" fill-opacity="0.035" data-pptx-layer="layout" data-pptx-editable="false"/>
+  <image id="cover-logo" x="418" y="34" width="444" height="118" href="../images/logo_cover.png" preserveAspectRatio="xMidYMid meet" data-pptx-layer="layout" data-pptx-editable="false"/>
+  <rect id="cover-band-shadow" x="0" y="171" width="1280" height="8" fill="#000000" fill-opacity="0.10" data-pptx-layer="layout" data-pptx-editable="false"/>
+  <rect id="cover-band" x="0" y="179" width="1280" height="300" fill="#004EA2" data-pptx-layer="layout" data-pptx-editable="false"/>
+  <text id="cover-advisor-label" x="500" y="451" font-family='"Microsoft YaHei", "PingFang SC", Arial, sans-serif' font-size="37.33" fill="#F2F2F2" text-anchor="end" data-pptx-layer="layout" data-pptx-editable="false">指导教师：</text>
+  <text id="cover-field-1-label" x="500" y="548" font-family='"Microsoft YaHei", "PingFang SC", Arial, sans-serif' font-size="26.67" fill="#004EA2" text-anchor="end" font-weight="bold" data-pptx-layer="layout" data-pptx-editable="false">答辩人：</text>
+  <text id="cover-field-2-label" x="500" y="613" font-family='"Microsoft YaHei", "PingFang SC", Arial, sans-serif' font-size="26.67" fill="#004EA2" text-anchor="end" font-weight="bold" data-pptx-layer="layout" data-pptx-editable="false">学号：</text>
+  <text id="cover-field-3-label" x="500" y="678" font-family='"Microsoft YaHei", "PingFang SC", Arial, sans-serif' font-size="26.67" fill="#004EA2" text-anchor="end" font-weight="bold" data-pptx-layer="layout" data-pptx-editable="false">专业：</text>
+  <g id="cover-title-slot" data-pptx-placeholder="title" data-pptx-bounds="120 272 1040 88">
+    <text id="cover-title-slot-carrier" x="640" y="331" font-family='"Microsoft YaHei", "PingFang SC", Arial, sans-serif' font-size="58.67" fill="#F2F2F2" text-anchor="middle" font-weight="bold" data-pptx-carrier="true">{{TITLE}}</text>
+  </g>
+  <g id="cover-advisor-slot" data-pptx-placeholder="subtitle" data-pptx-idx="1" data-pptx-bounds="512 418 420 46">
+    <text id="cover-advisor-slot-carrier" x="512" y="451" font-family='"Microsoft YaHei", "PingFang SC", Arial, sans-serif' font-size="37.33" fill="#F2F2F2" data-pptx-carrier="true">{{ADVISOR}}</text>
+  </g>
+  <g id="cover-field-1-slot" data-pptx-placeholder="body" data-pptx-idx="2" data-pptx-bounds="512 518 460 40">
+    <text id="cover-field-1-slot-carrier" x="512" y="548" font-family='"Microsoft YaHei", "PingFang SC", Arial, sans-serif' font-size="26.67" fill="#004EA2" font-weight="bold" data-pptx-carrier="true">{{PRESENTER}}</text>
+  </g>
+  <g id="cover-field-2-slot" data-pptx-placeholder="body" data-pptx-idx="3" data-pptx-bounds="512 583 460 40">
+    <text id="cover-field-2-slot-carrier" x="512" y="613" font-family='"Microsoft YaHei", "PingFang SC", Arial, sans-serif' font-size="26.67" fill="#004EA2" font-weight="bold" data-pptx-carrier="true">{{STUDENT_ID}}</text>
+  </g>
+  <g id="cover-field-3-slot" data-pptx-placeholder="body" data-pptx-idx="4" data-pptx-bounds="512 648 460 40">
+    <text id="cover-field-3-slot-carrier" x="512" y="678" font-family='"Microsoft YaHei", "PingFang SC", Arial, sans-serif' font-size="26.67" fill="#004EA2" font-weight="bold" data-pptx-carrier="true">{{MAJOR}}</text>
+  </g>
+</svg>

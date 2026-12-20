@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720"
+  data-pptx-master="heu1_content_master" data-pptx-master-name="Thesis Defense Content"
+  data-pptx-layout="figure-text" data-pptx-layout-name="Figure Left Text Right">
+  <rect id="content-master-background" x="0" y="0" width="1280" height="720" fill="#F2F2F2" data-pptx-layer="master" data-pptx-editable="false"/>
+  <rect id="content-master-header" x="0" y="0" width="1280" height="83" fill="#FFFFFF" data-pptx-layer="master" data-pptx-editable="false"/>
+  <rect id="content-master-header-shadow" x="0" y="83" width="1280" height="6" fill="#000000" fill-opacity="0.07" data-pptx-layer="master" data-pptx-editable="false"/>
+  <image id="content-master-logo" x="76" y="13" width="207" height="55" href="../images/logo_header.png" preserveAspectRatio="xMinYMid meet" data-pptx-layer="master" data-pptx-editable="false"/>
+  <line id="content-master-divider-1" x1="514.21" y1="30" x2="514.21" y2="56" stroke="#3494BA" stroke-width="1" data-pptx-layer="master" data-pptx-editable="false"/>
+  <line id="content-master-divider-2" x1="692.88" y1="30" x2="692.88" y2="56" stroke="#3494BA" stroke-width="1" data-pptx-layer="master" data-pptx-editable="false"/>
+  <line id="content-master-divider-3" x1="871.54" y1="30" x2="871.54" y2="56" stroke="#3494BA" stroke-width="1" data-pptx-layer="master" data-pptx-editable="false"/>
+  <line id="content-master-divider-4" x1="1050.21" y1="30" x2="1050.21" y2="56" stroke="#3494BA" stroke-width="1" data-pptx-layer="master" data-pptx-editable="false"/>
+  <text id="content-master-nav-1" x="424.9" y="46" font-family='"Microsoft YaHei", "PingFang SC", Arial, sans-serif' font-size="21.33" fill="#808080" text-anchor="middle" font-weight="bold" data-pptx-layer="master" data-pptx-editable="false">课题背景</text>
+  <text id="content-master-nav-2" x="603.5" y="46" font-family='"Microsoft YaHei", "PingFang SC", Arial, sans-serif' font-size="21.33" fill="#808080" text-anchor="middle" font-weight="bold" data-pptx-layer="master" data-pptx-editable="false">研究意义</text>
+  <text id="content-master-nav-3" x="782.2" y="46" font-family='"Microsoft YaHei", "PingFang SC", Arial, sans-serif' font-size="21.33" fill="#808080" text-anchor="middle" font-weight="bold" data-pptx-layer="master" data-pptx-editable="false">研究现状</text>
+  <text id="content-master-nav-4" x="960.9" y="46" font-family='"Microsoft YaHei", "PingFang SC", Arial, sans-serif' font-size="21.33" fill="#808080" text-anchor="middle" font-weight="bold" data-pptx-layer="master" data-pptx-editable="false">课题内容</text>
+  <text id="content-master-nav-5" x="1139.5" y="46" font-family='"Microsoft YaHei", "PingFang SC", Arial, sans-serif' font-size="21.33" fill="#808080" text-anchor="middle" font-weight="bold" data-pptx-layer="master" data-pptx-editable="false">周期计划</text>
+  <rect id="content-active-tab" x="869.61" y="0" width="178.68" height="83" fill="#004EA2" data-pptx-layer="layout" data-pptx-editable="false"/>
+  <text id="content-active-nav" x="960.9" y="46" font-family='"Microsoft YaHei", "PingFang SC", Arial, sans-serif' font-size="21.33" fill="#FFFFFF" text-anchor="middle" font-weight="bold" data-pptx-layer="layout" data-pptx-editable="false">课题内容</text>
+  <rect id="content-title-rule" x="76" y="186" width="72" height="5" rx="2.5" fill="#3494BA" data-pptx-layer="layout" data-pptx-editable="false"/>
+  <g id="content-title-slot" data-pptx-placeholder="title" data-pptx-bounds="76 122 1128 64">
+    <text id="content-title-slot-carrier" x="76" y="168" font-family='"Microsoft YaHei", "PingFang SC", Arial, sans-serif' font-size="42.67" fill="#004EA2" font-weight="bold" data-pptx-carrier="true">{{PAGE_TITLE}}</text>
+  </g>
+  <g id="figure-text-item-1-title-slot" data-pptx-placeholder="subtitle" data-pptx-idx="3" data-pptx-bounds="440 216 740 36">
+    <text id="figure-text-item-1-title-slot-carrier" x="440" y="241.5" font-family='"Microsoft YaHei", "PingFang SC", Arial, sans-serif' font-size="30" fill="#0070C0" font-weight="bold" data-pptx-carrier="true">{{ITEM_1_TITLE}}</text>
+  </g>
+  <g id="figure-text-item-1-body-slot" data-pptx-placeholder="body" data-pptx-idx="4" data-pptx-bounds="440 256 740 96">
+    <text id="figure-text-item-1-body-slot-carrier" x="440" y="286" font-family='"Microsoft YaHei", "PingFang SC", Arial, sans-serif' font-size="21.33" fill="#000000" data-pptx-carrier="true">{{ITEM_1_BODY}}</text>
+  </g>
+  <g id="figure-text-item-2-title-slot" data-pptx-placeholder="subtitle" data-pptx-idx="5" data-pptx-bounds="440 392 740 36">
+    <text id="figure-text-item-2-title-slot-carrier" x="440" y="417.5" font-family='"Microsoft YaHei", "PingFang SC", Arial, sans-serif' font-size="30" fill="#0070C0" font-weight="bold" data-pptx-carrier="true">{{ITEM_2_TITLE}}</text>
+  </g>
+  <g id="figure-text-item-2-body-slot" data-pptx-placeholder="body" data-pptx-idx="6" data-pptx-bounds="440 432 740 96">
+    <text id="figure-text-item-2-body-slot-carrier" x="440" y="462" font-family='"Microsoft YaHei", "PingFang SC", Arial, sans-serif' font-size="21.33" fill="#000000" data-pptx-carrier="true">{{ITEM_2_BODY}}</text>
+  </g>
+  <g id="figure-text-item-3-title-slot" data-pptx-placeholder="subtitle" data-pptx-idx="7" data-pptx-bounds="440 512 740 36">
+    <text id="figure-text-item-3-title-slot-carrier" x="440" y="537.5" font-family='"Microsoft YaHei", "PingFang SC", Arial, sans-serif' font-size="30" fill="#0070C0" font-weight="bold" data-pptx-carrier="true">{{ITEM_3_TITLE}}</text>
+  </g>
+  <g id="figure-text-item-3-body-slot" data-pptx-placeholder="body" data-pptx-idx="8" data-pptx-bounds="440 552 740 96">
+    <text id="figure-text-item-3-body-slot-carrier" x="440" y="582" font-family='"Microsoft YaHei", "PingFang SC", Arial, sans-serif' font-size="21.33" fill="#000000" data-pptx-carrier="true">{{ITEM_3_BODY}}</text>
+  </g>
+  <g id="figure-text-picture-a-slot" data-pptx-placeholder="picture" data-pptx-idx="1" data-pptx-bounds="88 196 320 180">
+    <image id="figure-text-picture-a-slot-carrier" data-pptx-carrier="true" x="88.0" y="196.0" width="320.0" height="180.0" preserveAspectRatio="none" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="/>
+  </g>
+  <g id="figure-text-picture-b-slot" data-pptx-placeholder="picture" data-pptx-idx="2" data-pptx-bounds="88 396 320 240">
+    <image id="figure-text-picture-b-slot-carrier" data-pptx-carrier="true" x="88.0" y="396.0" width="320.0" height="240.0" preserveAspectRatio="none" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="/>
+  </g>
+</svg>

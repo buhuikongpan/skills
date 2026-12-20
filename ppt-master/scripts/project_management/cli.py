@@ -2,7 +2,8 @@
 """PPT Master project-management CLI implementation.
 
 Usage:
-    python3 scripts/project_manager.py init <project_name> [--format ppt169] [--dir <path>] [--quick-generate]
+    python3 scripts/project_manager.py init <project_name> [--format <registered_format>]
+        [--dir <path>] [--quick-generate]
     python3 scripts/project_manager.py import-sources <project_path> <source1> [<source2> ...] [--move | --copy]
     python3 scripts/project_manager.py scaffold-spec <project_path>
     python3 scripts/project_manager.py scaffold-lock <project_path>
@@ -12,7 +13,8 @@ Usage:
     python3 scripts/project_manager.py page-context-report <project_path>
 
 Examples:
-    python3 scripts/project_manager.py init demo --format ppt169
+    python3 scripts/project_manager.py init demo
+    python3 scripts/project_manager.py init widescreen --format ppt169
     python3 scripts/project_manager.py validate projects/demo
 
 Dependencies:
@@ -22,14 +24,18 @@ Dependencies:
 from __future__ import annotations
 
 import argparse
+import errno
 import filecmp
 import json
 import os
+import stat
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import time
+from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlparse
@@ -87,6 +93,8 @@ from _dispatcher import (  # noqa: E402
     PRESENTATION_SUFFIXES,
     build_conversion_command,
 )
+from _markdown_links import rewrite_local_asset_links  # noqa: E402
+from _text_encoding import decode_text_source  # noqa: E402
 
 SOURCE_DIRNAME = "sources"
 TEXT_SOURCE_SUFFIXES = {".md", ".markdown", ".txt"}
@@ -97,6 +105,100 @@ BITMAP_IMAGE_SUFFIXES = {
 IMAGE_ASSET_SUFFIXES = BITMAP_IMAGE_SUFFIXES | {
     ".emf", ".wmf", ".svg",
 }
+DEFERRED_CANVAS_MESSAGE = (
+    "Canvas is determined during authoring and recorded in spec_lock.md "
+    "(Default) or the first SVG (Quick)."
+)
+
+
+_IMPORT_LOCK_FILENAME = ".import-sources.lock"
+_IS_WINDOWS = os.name == "nt"
+_WINDOWS_LOCK_WINERRORS = frozenset({32, 33})  # ERROR_SHARING_VIOLATION, ERROR_LOCK_VIOLATION
+_WINDOWS_LOCK_ERRNOS = frozenset({errno.EACCES, errno.EDEADLK})
+
+
+def _is_windows_lock_contention(exc: OSError) -> bool:
+    """Return whether a Windows msvcrt.locking error represents lock contention."""
+    return (
+        getattr(exc, "winerror", None) in _WINDOWS_LOCK_WINERRORS
+        or exc.errno in _WINDOWS_LOCK_ERRNOS
+    )
+
+
+@contextmanager
+def _project_import_lock(project_dir: Path):
+    """Serialize import-sources runs that target the same local project.
+
+    Unique-name selection under sources/ and the read-merge-write of
+    images/image_manifest.json are check-then-act steps, so two runs that
+    overlap can pick the same destination or drop each other's manifest
+    entries. Later runs wait for the earlier one instead of failing.
+    """
+    if _IS_WINDOWS:
+        import msvcrt
+
+        with (project_dir / _IMPORT_LOCK_FILENAME).open("a+b") as handle:
+            while True:
+                handle.seek(0)
+                try:
+                    msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+                    break
+                except OSError as exc:
+                    if not _is_windows_lock_contention(exc):
+                        raise
+                    time.sleep(0.1)
+            try:
+                yield
+            finally:
+                try:
+                    handle.seek(0)
+                    msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+                except OSError:
+                    pass
+        return
+
+    import fcntl
+
+    # Lock the directory itself so every path spelling or symlink to the
+    # project shares one lock and no lock file is left behind.
+    flags = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0)
+    descriptor = os.open(project_dir, flags)
+    try:
+        fcntl.flock(descriptor, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            try:
+                fcntl.flock(descriptor, fcntl.LOCK_UN)
+            except OSError:
+                pass
+    finally:
+        os.close(descriptor)
+
+
+def _is_project_tree(source_path: Path) -> bool:
+    """Return whether a file under projects/ sits inside an initialized project.
+
+    A sibling directory such as ``projects/<slug>_web_sources/`` (topic-research
+    output) is scratch material, not another project's tree.
+    """
+    projects_root = PROJECTS_ROOT.resolve()
+    source_path = source_path.resolve()
+    try:
+        relative = source_path.relative_to(projects_root)
+    except ValueError:
+        return False
+    if not relative.parts:
+        return False
+    for root in source_path.parents:
+        if root == projects_root:
+            break
+        if any(
+            (root / marker).exists()
+            for marker in ("svg_output", "design_spec.md", "spec_lock.md", "README.md")
+        ):
+            return True
+    return False
 
 
 def _validate_image_manifest(
@@ -157,6 +259,12 @@ def _read_existing_image_manifest(path: Path) -> list[dict]:
 
 def _write_json_atomic(path: Path, payload: object) -> None:
     """Write JSON through a same-directory temporary file and atomic rename."""
+    try:
+        mode = stat.S_IMODE(path.stat().st_mode)
+    except FileNotFoundError:
+        umask = os.umask(0)
+        os.umask(umask)
+        mode = 0o666 & ~umask
     fd, temp_name = tempfile.mkstemp(
         prefix=f"{path.stem}.",
         suffix=".tmp",
@@ -166,6 +274,8 @@ def _write_json_atomic(path: Path, payload: object) -> None:
         with os.fdopen(fd, "w", encoding="utf-8") as handle:
             json.dump(payload, handle, ensure_ascii=False, indent=2)
             handle.write("\n")
+        # mkstemp creates 0600; keep the file's own (or the default) mode.
+        os.chmod(temp_name, mode)
         os.replace(temp_name, path)
     except Exception:
         try:
@@ -218,13 +328,26 @@ def _has_usable_import(summary: dict[str, list[str]]) -> bool:
     )
 
 
+def default_projects_root() -> Path:
+    """Return where `init` creates projects when `--dir` is omitted.
+
+    Inside the repository checkout this is the repository's `projects/`, so a
+    command run from within `projects/` never nests `projects/projects/`. A
+    skill-only installation (npx skills, plugin cache) has no repository, so
+    projects go under the caller's working folder instead of the install tree.
+    """
+    if is_within_path(Path.cwd(), REPO_ROOT):
+        return PROJECTS_ROOT
+    return Path.cwd() / "projects"
+
+
 class ProjectManager:
     """Create, inspect, validate, and populate project folders."""
 
     CANVAS_FORMATS = CANVAS_FORMATS
 
     def __init__(self, base_dir: str | Path | None = None) -> None:
-        self.base_dir = Path(base_dir) if base_dir is not None else Path.cwd() / "projects"
+        self.base_dir = Path(base_dir) if base_dir is not None else default_projects_root()
 
     def scaffold_artifact(self, project_path: str, artifact: str) -> str:
         """Delegate deterministic Markdown scaffold rendering."""
@@ -233,7 +356,7 @@ class ProjectManager:
     def init_project(
         self,
         project_name: str,
-        canvas_format: str = "ppt169",
+        canvas_format: str | None = None,
         base_dir: str | None = None,
         *,
         quick_generate: bool = False,
@@ -251,22 +374,36 @@ class ProjectManager:
                 "Project name must be a single, non-absolute path component"
             )
 
-        normalized_format = normalize_canvas_format(canvas_format)
-        if normalized_format not in self.CANVAS_FORMATS:
-            available = ", ".join(sorted(self.CANVAS_FORMATS.keys()))
-            raise ValueError(
-                f"Unsupported canvas format: {canvas_format} "
-                f"(available: {available}; common alias: xhs -> xiaohongshu)"
-            )
+        normalized_format: str | None = None
+        if canvas_format is not None:
+            normalized_format = normalize_canvas_format(canvas_format)
+            if normalized_format not in self.CANVAS_FORMATS:
+                available = ", ".join(sorted(self.CANVAS_FORMATS.keys()))
+                raise ValueError(
+                    f"Unsupported canvas format: {canvas_format} "
+                    f"(available: {available}; common alias: xhs -> xiaohongshu)"
+                )
 
         date_str = datetime.now().strftime("%Y%m%d")
-        # A name already carrying a `_<format>_<YYYYMMDD>` suffix (e.g. a full
-        # project dir name pasted back into init) is used as-is — re-appending
-        # would produce `name_ppt169_20260101_ppt169_20260102`.
-        if re.search(rf"_{re.escape(normalized_format)}_\d{{8}}$", project_name):
-            project_dir_name = project_name
+        if normalized_format is None:
+            # A name already carrying a `_<YYYYMMDD>` suffix (e.g. a full
+            # project dir name pasted back into init) is used as-is —
+            # re-appending would produce `name_20260101_20260102`.
+            if re.search(r"_\d{8}$", project_name):
+                project_dir_name = project_name
+            else:
+                project_dir_name = f"{project_name}_{date_str}"
         else:
-            project_dir_name = f"{project_name}_{normalized_format}_{date_str}"
+            # A name already carrying a `_<format>_<YYYYMMDD>` suffix (e.g. a
+            # full project dir name pasted back into init) is used as-is —
+            # re-appending would produce
+            # `name_ppt169_20260101_ppt169_20260102`.
+            if re.search(r"_\d{8}$", project_name):
+                # `_<format>_<YYYYMMDD>` or a plain `_<YYYYMMDD>`: the caller
+                # pinned the directory name; --format still sets the canvas.
+                project_dir_name = project_name
+            else:
+                project_dir_name = f"{project_name}_{normalized_format}_{date_str}"
         project_path = base_path / project_dir_name
 
         if not is_within_path(project_path, base_path):
@@ -296,13 +433,17 @@ class ProjectManager:
         for rel_path in project_dirs:
             (project_path / rel_path).mkdir(parents=True, exist_ok=True)
 
-        canvas_info = self.CANVAS_FORMATS[normalized_format]
         if not quick_generate:
+            canvas_summary = (
+                f"- Canvas format: {normalized_format}\n"
+                if normalized_format is not None
+                else f"- {DEFERRED_CANVAS_MESSAGE}\n"
+            )
             readme_path = project_path / "README.md"
             readme_path.write_text(
                 (
                     f"# {project_name}\n\n"
-                    f"- Canvas format: {normalized_format}\n"
+                    f"{canvas_summary}"
                     f"- Created: {date_str}\n\n"
                     "## Directories\n\n"
                     "- `svg_output/`: raw SVG output\n"
@@ -322,7 +463,11 @@ class ProjectManager:
             )
 
         print(f"Project created: {project_path}")
-        print(f"Canvas: {canvas_info['name']} ({canvas_info['dimensions']})")
+        if normalized_format is None:
+            print(DEFERRED_CANVAS_MESSAGE)
+        else:
+            canvas_info = self.CANVAS_FORMATS[normalized_format]
+            print(f"Canvas: {canvas_info['name']} ({canvas_info['dimensions']})")
         return str(project_path)
 
     def _source_dir(self, project_path: Path) -> Path:
@@ -448,7 +593,11 @@ class ProjectManager:
         )
         self._run_tool(route.command)
 
-    def _import_url(self, url: str, markdown_path: Path) -> None:
+    def _import_url(
+        self,
+        url: str,
+        markdown_path: Path,
+    ) -> None:
         route = build_conversion_command(
             url,
             markdown_path,
@@ -475,7 +624,13 @@ class ProjectManager:
 
     def _normalize_text_source(self, source_path: Path, sources_dir: Path) -> Path:
         target = self._ensure_unique_path(sources_dir / f"{source_path.stem}.md")
-        content = source_path.read_text(encoding="utf-8", errors="replace")
+        content, encoding = decode_text_source(source_path.read_bytes(), source_path)
+        if encoding != "utf-8":
+            print(
+                f"note: {source_path.name} decoded as {encoding}; "
+                "check the converted text",
+                file=sys.stderr,
+            )
         target.write_text(content, encoding="utf-8")
         return target
 
@@ -500,10 +655,31 @@ class ProjectManager:
                 pass
 
             existing_content = existing.read_text(encoding="utf-8", errors="replace")
-            if self._canonicalize_markdown_content(existing_content) == canonical_source:
+            if (
+                self._canonicalize_markdown_content(existing_content) == canonical_source
+                and self._companion_assets_match(source_path, existing)
+            ):
                 return existing
 
         return None
+
+    def _companion_assets_match(self, first: Path, second: Path) -> bool:
+        """Same-text Markdown is a duplicate only if its <stem>_files/ bytes match too.
+
+        Canonical text ignores the asset folder name, so two exports with
+        different charts behind the same references used to collapse into one.
+        """
+        def snapshot(markdown: Path) -> dict[str, bytes] | None:
+            assets = self._companion_asset_dir(markdown)
+            if assets is None:
+                return None
+            return {
+                path.relative_to(assets).as_posix(): path.read_bytes()
+                for path in assets.rglob("*")
+                if path.is_file()
+            }
+
+        return snapshot(first) == snapshot(second)
 
     def _companion_asset_dir(self, source_path: Path) -> Path | None:
         candidate = source_path.with_name(f"{source_path.stem}_files")
@@ -521,7 +697,7 @@ class ProjectManager:
             return
 
         content = markdown_path.read_text(encoding="utf-8", errors="replace")
-        updated = content.replace(f"{original_asset_dirname}/", f"{imported_asset_dirname}/")
+        updated = rewrite_local_asset_links(content, original_asset_dirname, imported_asset_dirname)
         if updated != content:
             markdown_path.write_text(updated, encoding="utf-8")
 
@@ -686,7 +862,7 @@ class ProjectManager:
         self._merge_image_manifest(rebased_items, images_dir / "image_manifest.json")
         print(
             f"Propagated {copied_count} image asset(s) + manifest "
-            f"from {asset_dir} → images/ (namespace: {namespace})"
+            f"from {asset_dir} → images/ (filenames unchanged; source_namespace {namespace!r} recorded in image_manifest.json)"
         )
 
     def _propagate_companion_image_assets(self, markdown_path: Path, project_dir: Path) -> None:
@@ -743,6 +919,7 @@ class ProjectManager:
         source_items: list[str],
         move: bool = False,
         copy: bool = False,
+        propagate_images: bool = True,
     ) -> dict[str, list[str]]:
         if move and copy:
             raise ValueError("--move and --copy are mutually exclusive")
@@ -752,7 +929,26 @@ class ProjectManager:
         if not source_items:
             raise ValueError("At least one source path or URL is required")
 
+        with _project_import_lock(project_dir):
+            return self._import_sources_unlocked(
+                project_dir,
+                source_items,
+                move=move,
+                copy=copy,
+                propagate_images=propagate_images,
+            )
+
+    def _import_sources_unlocked(
+        self,
+        project_dir: Path,
+        source_items: list[str],
+        move: bool = False,
+        copy: bool = False,
+        propagate_images: bool = True,
+    ) -> dict[str, list[str]]:
         sources_dir = self._source_dir(project_dir)
+        existing_markdown = {path.resolve() for path in sources_dir.glob("*.md")}
+        reserved_markdown: set[Path] = set()
         summary: dict[str, list[str]] = {
             "archived": [],
             "url_records": [],
@@ -763,6 +959,7 @@ class ProjectManager:
             "notes": [],
             "skipped": [],
         }
+        moved_web_sources: dict[Path, Path] = {}
 
         expanded_items: list[str] = []
         supplied_dirs: list[Path] = []
@@ -774,7 +971,9 @@ class ProjectManager:
             if item_path.is_dir():
                 supplied_dirs.append(item_path)
                 directory_files = sorted(
-                    path for path in item_path.iterdir() if path.is_file()
+                    path
+                    for path in item_path.iterdir()
+                    if path.is_file() and path.name != _IMPORT_LOCK_FILENAME
                 )
                 if directory_files:
                     expanded_items.extend(str(path) for path in directory_files)
@@ -816,20 +1015,50 @@ class ProjectManager:
                     continue
 
                 summary["markdown"].append(str(markdown_path))
-                self._propagate_companion_image_assets(markdown_path, project_dir)
+                if propagate_images:
+                    self._propagate_companion_image_assets(markdown_path, project_dir)
                 continue
 
             source_path = Path(item)
             if not source_path.exists():
-                summary["skipped"].append(f"{item}: path not found")
+                moved_home = next(
+                    (
+                        moved
+                        for origin, moved in moved_web_sources.items()
+                        if is_within_path(source_path, origin)
+                    ),
+                    None,
+                )
+                if moved_home is not None:
+                    summary["notes"].append(
+                        f"{item}: already imported with its research pair under {moved_home}"
+                    )
+                else:
+                    summary["skipped"].append(f"{item}: path not found")
                 continue
             if source_path.is_dir():
                 summary["skipped"].append(f"{item}: directories are not supported")
                 continue
 
             inside_projects = is_within_path(source_path, PROJECTS_ROOT)
+            # A file inside another project's tree (projects/<other>/...) is
+            # that project's material: taking it by default emptied a finished
+            # project's images/ once. Copy unless --move is explicit.
+            inside_other_project = (
+                inside_projects
+                and not is_within_path(source_path, project_dir.resolve())
+                and source_path.resolve().parent != PROJECTS_ROOT.resolve()
+                and _is_project_tree(source_path)
+            )
             if copy:
                 effective_move = False
+            elif inside_other_project and not move:
+                effective_move = False
+                print(
+                    f"note: {source_path} belongs to another project; copied "
+                    f"(not moved). Pass --move to take it out of that project.",
+                    file=sys.stderr,
+                )
             elif inside_projects:
                 effective_move = True
             else:
@@ -840,7 +1069,7 @@ class ProjectManager:
                     f"(not moved). Only sources under projects/ may be moved.",
                     file=sys.stderr,
                 )
-            elif inside_projects and not move and not copy:
+            elif inside_projects and not inside_other_project and not move and not copy:
                 print(
                     f"note: {source_path} is under projects/; moved into the target "
                     f"project. Pass --copy to preserve it.",
@@ -851,13 +1080,22 @@ class ProjectManager:
             if suffix in {".md", ".markdown"}:
                 duplicate_markdown = self._find_equivalent_markdown(source_path, sources_dir)
                 if duplicate_markdown is not None:
-                    summary["markdown"].append(str(duplicate_markdown))
-                    self._propagate_companion_image_assets(duplicate_markdown, project_dir)
+                    if str(duplicate_markdown) not in summary["markdown"]:
+                        summary["markdown"].append(str(duplicate_markdown))
+                    if propagate_images:
+                        self._propagate_companion_image_assets(duplicate_markdown, project_dir)
+                    # A moved source must leave projects/ even when its content
+                    # already sits in the project under another name.
+                    removed = ""
+                    if effective_move and source_path.resolve() != duplicate_markdown.resolve():
+                        source_path.unlink()
+                        removed = "; the moved duplicate was removed"
                     summary["notes"].append(
-                        f"{item}: skipped duplicate markdown import because equivalent content already exists as {duplicate_markdown.name}"
+                        f"{item}: skipped duplicate markdown import because equivalent content already exists as {duplicate_markdown.name}{removed}"
                     )
                     continue
 
+                web_sources = source_path.with_name(f"{source_path.stem}_web_sources")
                 archived_markdown, asset_dir, note = self._import_markdown_with_assets(
                     source_path,
                     sources_dir,
@@ -865,19 +1103,74 @@ class ProjectManager:
                 )
                 summary["archived"].append(str(archived_markdown))
                 summary["markdown"].append(str(archived_markdown))
+                if (
+                    effective_move
+                    and web_sources.is_dir()
+                    and web_sources.resolve().parent == PROJECTS_ROOT.resolve()
+                ):
+                    # topic-research fetches pages beside its pair under
+                    # projects/; they travel with the pair as provenance
+                    # rather than staying behind in the shared directory.
+                    target = project_dir / "analysis" / "research_web_sources" / web_sources.name
+                    if target.exists():
+                        summary["notes"].append(
+                            f"{web_sources}: left in place; {target} already exists"
+                        )
+                    else:
+                        target.parent.mkdir(parents=True, exist_ok=True)
+                        shutil.move(str(web_sources), str(target))
+                        summary["analysis"].append(str(target))
+                        moved_web_sources[web_sources] = target
                 if asset_dir is not None:
                     summary["assets"].append(str(asset_dir))
-                    self._propagate_image_assets(asset_dir, project_dir)
+                    if propagate_images:
+                        self._propagate_image_assets(asset_dir, project_dir)
                 if note:
                     summary["notes"].append(note)
                 continue
 
+            archive_target = sources_dir / source_path.name
+            if source_path.resolve() != archive_target.resolve():
+                archive_target = self._ensure_unique_path(archive_target)
+            canonical_markdown_path = archive_target.with_suffix(".md")
+            has_explicit_markdown = archive_target.stem in explicit_markdown_stems
+            if suffix in PDF_SUFFIXES | PRESENTATION_SUFFIXES | EXCEL_SUFFIXES | DOC_SUFFIXES:
+                markdown_target = canonical_markdown_path
+                keep_markdown = (
+                    has_explicit_markdown or markdown_target.resolve() in existing_markdown
+                )
+                if not keep_markdown or markdown_target.resolve() in reserved_markdown:
+                    # Reserve the source stem before conversion, including failed
+                    # conversions that may already have written intake or assets.
+                    stem = archive_target.stem
+                    counter = 2
+                    while (
+                        markdown_target.resolve() in reserved_markdown
+                        or markdown_target.exists()
+                        or archive_target.stem in explicit_markdown_stems
+                        or (archive_target.exists() and archive_target.resolve() != source_path.resolve())
+                        or markdown_target.with_suffix(".conversion_profile.json").exists()
+                        or (sources_dir / f"{archive_target.stem}_files").exists()
+                        or (project_dir / "analysis" / f"{archive_target.stem}.identity.json").exists()
+                        or (project_dir / "analysis" / f"{archive_target.stem}.slide_library.json").exists()
+                    ):
+                        archive_target = archive_target.with_name(f"{stem}_{counter}{source_path.suffix}")
+                        markdown_target = archive_target.with_suffix(".md")
+                        counter += 1
+                # PPTX intake still writes analysis when Markdown is reused.
+                reserved_markdown.add(markdown_target.resolve())
+                if not keep_markdown:
+                    canonical_markdown_path = markdown_target
             archived_path = self._copy_or_move_file(
                 source_path,
-                sources_dir / source_path.name,
+                archive_target,
                 move=effective_move,
             )
             summary["archived"].append(str(archived_path))
+            if archived_path.name != source_path.name:
+                summary["notes"].append(
+                    f"{item}: archived as {archived_path.name} to avoid a filename or source-stem collision"
+                )
 
             if suffix in BITMAP_IMAGE_SUFFIXES:
                 images_dir = project_dir / "images"
@@ -891,15 +1184,15 @@ class ProjectManager:
                         "to avoid a filename collision"
                     )
             elif suffix in PDF_SUFFIXES:
-                canonical_markdown_path = sources_dir / f"{archived_path.stem}.md"
-                if archived_path.stem in explicit_markdown_stems:
+                if has_explicit_markdown:
                     summary["notes"].append(
                         f"{item}: skipped PDF auto-conversion because a same-stem Markdown source was provided"
                     )
                     continue
                 if canonical_markdown_path.exists():
                     summary["markdown"].append(str(canonical_markdown_path))
-                    self._propagate_companion_image_assets(canonical_markdown_path, project_dir)
+                    if propagate_images:
+                        self._propagate_companion_image_assets(canonical_markdown_path, project_dir)
                     summary["notes"].append(
                         f"{item}: skipped PDF auto-conversion because {canonical_markdown_path.name} already exists"
                     )
@@ -908,11 +1201,11 @@ class ProjectManager:
                 try:
                     self._import_pdf(archived_path, markdown_path)
                     summary["markdown"].append(str(markdown_path))
-                    self._propagate_companion_image_assets(markdown_path, project_dir)
+                    if propagate_images:
+                        self._propagate_companion_image_assets(markdown_path, project_dir)
                 except Exception as exc:  # pragma: no cover - summary path
                     summary["skipped"].append(f"{item}: PDF conversion failed ({exc})")
             elif suffix in PRESENTATION_SUFFIXES:
-                canonical_markdown_path = sources_dir / f"{archived_path.stem}.md"
                 try:
                     intake_dir = self._import_pptx_intake(archived_path, project_dir)
                     intake_str = str(intake_dir)
@@ -920,14 +1213,15 @@ class ProjectManager:
                         summary["analysis"].append(intake_str)
                 except Exception as exc:  # pragma: no cover - summary path
                     summary["notes"].append(f"{item}: PPTX intake analysis failed ({exc})")
-                if archived_path.stem in explicit_markdown_stems:
+                if has_explicit_markdown:
                     summary["notes"].append(
                         f"{item}: skipped presentation auto-conversion because a same-stem Markdown source was provided"
                     )
                     continue
                 if canonical_markdown_path.exists():
                     summary["markdown"].append(str(canonical_markdown_path))
-                    self._propagate_companion_image_assets(canonical_markdown_path, project_dir)
+                    if propagate_images:
+                        self._propagate_companion_image_assets(canonical_markdown_path, project_dir)
                     summary["notes"].append(
                         f"{item}: skipped presentation auto-conversion because {canonical_markdown_path.name} already exists"
                     )
@@ -936,19 +1230,20 @@ class ProjectManager:
                 try:
                     self._import_presentation(archived_path, markdown_path)
                     summary["markdown"].append(str(markdown_path))
-                    self._propagate_companion_image_assets(markdown_path, project_dir)
+                    if propagate_images:
+                        self._propagate_companion_image_assets(markdown_path, project_dir)
                 except Exception as exc:  # pragma: no cover - summary path
                     summary["skipped"].append(f"{item}: presentation conversion failed ({exc})")
             elif suffix in EXCEL_SUFFIXES:
-                canonical_markdown_path = sources_dir / f"{archived_path.stem}.md"
-                if archived_path.stem in explicit_markdown_stems:
+                if has_explicit_markdown:
                     summary["notes"].append(
                         f"{item}: skipped Excel auto-conversion because a same-stem Markdown source was provided"
                     )
                     continue
                 if canonical_markdown_path.exists():
                     summary["markdown"].append(str(canonical_markdown_path))
-                    self._propagate_companion_image_assets(canonical_markdown_path, project_dir)
+                    if propagate_images:
+                        self._propagate_companion_image_assets(canonical_markdown_path, project_dir)
                     summary["notes"].append(
                         f"{item}: skipped Excel auto-conversion because {canonical_markdown_path.name} already exists"
                     )
@@ -957,7 +1252,8 @@ class ProjectManager:
                 try:
                     self._import_excel(archived_path, markdown_path)
                     summary["markdown"].append(str(markdown_path))
-                    self._propagate_companion_image_assets(markdown_path, project_dir)
+                    if propagate_images:
+                        self._propagate_companion_image_assets(markdown_path, project_dir)
                 except Exception as exc:  # pragma: no cover - summary path
                     summary["skipped"].append(f"{item}: Excel conversion failed ({exc})")
             elif suffix in LEGACY_EXCEL_SUFFIXES:
@@ -970,15 +1266,15 @@ class ProjectManager:
                     f"{item}: archived as a plain-text table source; no Markdown conversion needed"
                 )
             elif suffix in DOC_SUFFIXES:
-                canonical_markdown_path = sources_dir / f"{archived_path.stem}.md"
-                if archived_path.stem in explicit_markdown_stems:
+                if has_explicit_markdown:
                     summary["notes"].append(
                         f"{item}: skipped document auto-conversion because a same-stem Markdown source was provided"
                     )
                     continue
                 if canonical_markdown_path.exists():
                     summary["markdown"].append(str(canonical_markdown_path))
-                    self._propagate_companion_image_assets(canonical_markdown_path, project_dir)
+                    if propagate_images:
+                        self._propagate_companion_image_assets(canonical_markdown_path, project_dir)
                     summary["notes"].append(
                         f"{item}: skipped document auto-conversion because {canonical_markdown_path.name} already exists"
                     )
@@ -987,7 +1283,8 @@ class ProjectManager:
                 try:
                     self._import_doc(archived_path, markdown_path)
                     summary["markdown"].append(str(markdown_path))
-                    self._propagate_companion_image_assets(markdown_path, project_dir)
+                    if propagate_images:
+                        self._propagate_companion_image_assets(markdown_path, project_dir)
                 except Exception as exc:  # pragma: no cover - summary path
                     summary["skipped"].append(f"{item}: document conversion failed ({exc})")
             elif suffix == ".txt":
@@ -1042,6 +1339,11 @@ class ProjectManager:
 
     def get_project_info(self, project_path: str) -> dict[str, object]:
         shared = get_project_info_common(project_path)
+        canvas_format = (
+            "Not encoded in the project directory name"
+            if shared.get("format") == "unknown"
+            else shared.get("format_name", "Unknown")
+        )
         return {
             "name": shared.get("name", Path(project_path).name),
             "path": shared.get("path", str(project_path)),
@@ -1050,7 +1352,7 @@ class ProjectManager:
             "has_spec": shared.get("has_spec", False),
             "has_source": shared.get("has_source", False),
             "source_count": shared.get("source_count", 0),
-            "canvas_format": shared.get("format_name", "Unknown"),
+            "canvas_format": canvas_format,
             "create_date": shared.get("date_formatted", "Unknown"),
         }
 
@@ -1061,7 +1363,8 @@ def build_parser() -> argparse.ArgumentParser:
         description="PPT Master project management helpers.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""Examples:
-  python3 scripts/project_manager.py init demo --format ppt169
+  python3 scripts/project_manager.py init demo
+  python3 scripts/project_manager.py init widescreen --format ppt169
   python3 scripts/project_manager.py import-sources projects/demo file.md
   python3 scripts/project_manager.py scaffold-spec projects/demo_ppt169_20260718
   python3 scripts/project_manager.py scaffold-lock projects/demo_ppt169_20260718
@@ -1074,8 +1377,17 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     init = subparsers.add_parser("init", help="Create a project directory")
-    init.add_argument("project_name", help="Project name")
-    init.add_argument("--format", default="ppt169", help="Canvas format (default: ppt169)")
+    init.add_argument(
+        "project_name",
+        help="Project name; the directory becomes <name>_<YYYYMMDD>, or "
+             "<name>_<format>_<YYYYMMDD> with --format. A name already ending "
+             "in _<YYYYMMDD> is used as-is.",
+    )
+    init.add_argument(
+        "--format",
+        default=None,
+        help="Registered canvas format; omit to determine the canvas during authoring",
+    )
     init.add_argument("--dir", default=None, help="Base directory for the project")
     init.add_argument(
         "--quick-generate",
@@ -1092,6 +1404,10 @@ def build_parser() -> argparse.ArgumentParser:
     )
     import_sources.add_argument("project_path", help="Project directory")
     import_sources.add_argument("sources", nargs="+", help="Source files, directories, or URLs")
+    import_sources.add_argument(
+        "--no-image-propagation", action="store_true",
+        help="Keep extracted companion images in sources/ without copying them into images/",
+    )
     mode = import_sources.add_mutually_exclusive_group()
     mode.add_argument(
         "--move",
@@ -1175,10 +1491,15 @@ def main(argv: list[str] | None = None) -> int:
                 print("3. Generate SVG files into svg_output/")
                 profile = "default"
             try:
+                canvas_note = (
+                    f"; canvas={args.format}"
+                    if args.format is not None
+                    else ""
+                )
                 append_note(
                     project_path,
-                    f"Project initialized: profile={profile}; "
-                    f"canvas={args.format}; path={project_path}",
+                    f"Project initialized: profile={profile}{canvas_note}; "
+                    f"path={project_path}",
                 )
             except OSError as exc:
                 print(
@@ -1193,9 +1514,10 @@ def main(argv: list[str] | None = None) -> int:
                 args.sources,
                 move=args.move,
                 copy=args.copy,
+                propagate_images=not args.no_image_propagation,
             )
-            has_usable_import = _has_usable_import(summary)
-            if has_usable_import:
+            import_complete = _has_usable_import(summary)
+            if import_complete:
                 print(f"[OK] Imported sources into: {args.project_path}")
             else:
                 print(
@@ -1234,7 +1556,7 @@ def main(argv: list[str] | None = None) -> int:
                 print("\nSkipped:")
                 for item in summary["skipped"]:
                     print(f"  - {item}")
-            return 0 if has_usable_import else 1
+            return 0 if import_complete else 1
 
         if args.command == "scaffold-spec":
             artifact_path = manager.scaffold_artifact(args.project_path, "design_spec")

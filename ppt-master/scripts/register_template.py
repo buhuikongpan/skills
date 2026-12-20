@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""Register a brand / style / layout / deck template in the global index.
+"""Register a brand / style / layout / deck template in a library index.
 
-Four kinds, four workspace roots, four index files. The shared model lives
+Four kinds, each with built-in and optional local indexes. The shared model lives
 in ``templates/README.md``; each kind's schema lives in its directory README:
+
+Registration defaults to the ignored ``templates/local/`` library. Pass
+``--builtin`` to maintain the distributed roots and indexes listed below.
 
 | --kind  | Workspace roots         | Index file                    |
 |---------|-------------------------|-------------------------------|
@@ -14,8 +17,7 @@ in ``templates/README.md``; each kind's schema lives in its directory README:
 Current workspaces keep ``design_spec.md`` and any SVG roster under
 ``<workspace>/templates/``. Assets live in optional ``images/`` / ``icons/``
 directories. Explicitly generated review artifacts go to the optional, ignored
-``exports/`` directory. Legacy flat roots remain readable for Brand/Layout/Deck;
-Style uses only the current nested one-file contract.
+``exports/`` directory. Every kind uses this nested workspace contract.
 
 Index entry schemas (the JSON file is the single source of truth — README
 files describe the kind and usage in prose but do **not** enumerate templates;
@@ -57,6 +59,7 @@ from xml.etree import ElementTree as ET
 from attribution_guard import require_skill_integrity
 from console_encoding import configure_utf8_stdio
 from config import CANVAS_FORMATS
+from slide_roster import discover_slide_svgs
 
 try:
     import yaml  # type: ignore
@@ -97,6 +100,47 @@ KIND_CONFIG = {
         "needs_svg_roster": True,
     },
 }
+
+
+def is_safe_template_id(template_id: object) -> bool:
+    """Return whether an index key is one safe directory-segment id."""
+    return (
+        isinstance(template_id, str)
+        and re.fullmatch(r"\w[\w.-]*", template_id) is not None
+        and template_id not in {".", ".."}
+        and not template_id.endswith(".")
+    )
+
+
+def get_library_paths(
+    kind: str,
+    scope: str = "builtin",
+    *,
+    templates_dir: Path | None = None,
+) -> tuple[Path, Path]:
+    """Resolve a kind's workspace directory and index in one library layer."""
+    if scope not in {"builtin", "local"}:
+        raise ValueError(f"Unknown template library scope: {scope!r}")
+    config = KIND_CONFIG[kind]
+    builtin_dir = config["dir"]
+    if templates_dir is None and scope == "builtin":
+        return builtin_dir, config["index"]
+    base = Path(templates_dir) if templates_dir is not None else builtin_dir.parent
+    if scope == "local":
+        base = base / "local"
+    directory = base / builtin_dir.name
+    return directory, directory / config["index"].name
+
+
+def get_library_scope(root: Path, kind: str) -> str | None:
+    """Identify a workspace directly inside either library layer by its path."""
+    parent = root.resolve().parent
+    for scope in ("builtin", "local"):
+        directory, _index = get_library_paths(kind, scope)
+        if parent == directory.resolve():
+            return scope
+    return None
+
 
 _BRAND_REQUIRED_SECTIONS = (
     ("I", "Brand Overview"),
@@ -336,20 +380,117 @@ def _summary_from_use_cases(use_cases: str | None) -> str | None:
     return f"{cleaned}."
 
 
+_SPEC_NAME_RE = re.compile(
+    r"design_spec\.(?P<kind>brand|style|layout|deck)\.(?P<id>[^/\\]+)\.md"
+)
+
+
+def _has_kind_qualified_spec(directory: Path) -> bool:
+    """Report whether a directory holds any ``design_spec.<kind>.<id>.md``."""
+    if not directory.is_dir():
+        return False
+    return any(
+        _SPEC_NAME_RE.fullmatch(path.name)
+        for path in directory.glob("design_spec.*.md")
+    )
+
+
+def _qualified_template_specs(directory: Path) -> list[tuple[Path, str]]:
+    """Return kind-qualified specs and their filename-declared kinds."""
+    if not directory.is_dir():
+        return []
+    specs = []
+    for path in sorted(directory.glob("design_spec.*.md")):
+        match = _SPEC_NAME_RE.fullmatch(path.name)
+        if match is not None:
+            specs.append((path, match.group("kind")))
+    return specs
+
+
+def validate_qualified_spec_identity(
+    spec_path: str | Path,
+) -> tuple[str, str, dict, str]:
+    """Match one qualified filename's kind and id to its frontmatter."""
+    path = Path(spec_path)
+    match = _SPEC_NAME_RE.fullmatch(path.name)
+    if match is None:
+        raise SpecParseError(
+            "qualified Design Spec must be named "
+            "design_spec.<kind>.<id>.md: "
+            f"{path.name}"
+        )
+
+    filename_kind = match.group("kind")
+    filename_id = match.group("id")
+    frontmatter, body = _read_spec(path)
+    fm = frontmatter or {}
+    declared_kind = str(fm.get("kind") or "").strip()
+    id_key = KIND_CONFIG[filename_kind]["id_key"]
+    declared_id = str(fm.get(id_key) or "").strip()
+    errors: list[str] = []
+    if declared_kind != filename_kind:
+        errors.append(
+            f"filename kind {filename_kind!r} must match frontmatter kind "
+            f"{declared_kind!r}"
+        )
+    if declared_id != filename_id:
+        errors.append(
+            f"filename id {filename_id!r} must match frontmatter {id_key} "
+            f"{declared_id!r}"
+        )
+    if errors:
+        details = "\n".join(f"  - {error}" for error in errors)
+        raise SpecParseError(
+            f"invalid qualified Design Spec identity ({path.name}):\n{details}"
+        )
+    return filename_kind, filename_id, fm, body
+
+
+def _validate_spec_shape(template_dir: Path) -> list[tuple[Path, str]]:
+    """Reject ambiguous project-spec naming and duplicate kind ownership."""
+    exact = template_dir / "design_spec.md"
+    qualified = _qualified_template_specs(template_dir)
+    if exact.is_file() and qualified:
+        raise SpecParseError(
+            "design_spec.md and design_spec.<kind>.<id>.md cannot share "
+            f"{template_dir}; rename the bare spec to its kind-qualified name"
+        )
+    kinds = [kind for _path, kind in qualified]
+    duplicate_kinds = sorted({
+        kind for kind in kinds if kinds.count(kind) > 1
+    })
+    if duplicate_kinds:
+        raise SpecParseError(
+            f"{template_dir} declares the same kind more than once: "
+            + ", ".join(duplicate_kinds)
+        )
+    for path, _kind in qualified:
+        validate_qualified_spec_identity(path)
+    return qualified
+
+
+def _has_qualified_roster_spec(template_dir: Path) -> bool:
+    """Return whether a project directory declares a structural kind."""
+    return any(
+        kind in {"layout", "deck"}
+        for _path, kind in _qualified_template_specs(template_dir)
+    )
+
+
 def _template_content_dir(template_root: Path) -> Path:
-    """Resolve the canonical source directory, with legacy-flat compatibility."""
+    """Resolve the only canonical template source directory."""
     nested = template_root / "templates"
-    if (nested / "design_spec.md").is_file():
+    if (nested / "design_spec.md").is_file() or _has_kind_qualified_spec(nested):
         return nested
-    if (template_root / "design_spec.md").is_file():
-        return template_root
     raise SpecParseError(
-        f"missing templates/design_spec.md or legacy design_spec.md in {template_root}"
+        "missing templates/design_spec.md or "
+        f"templates/design_spec.<kind>.<id>.md in {template_root}"
     )
 
 
 def _list_pages(template_dir: Path) -> list[str]:
-    return sorted(p.stem for p in template_dir.glob("*.svg"))
+    """Page stems in roster order, the order the preview and export use."""
+    return [p.stem for p in discover_slide_svgs(template_dir)]
 
 
 def _derive_page_types(pages: list[str]) -> list[str]:
@@ -472,7 +613,8 @@ def _validate_brand_spec(
             + ", ".join(unexpected_fields)
         )
 
-    if pages:
+    # Project pages are valid only when one sibling Layout or Deck owns them.
+    if pages and not _has_qualified_roster_spec(template_dir):
         errors.append(
             "brand workspaces must not contain page SVGs under templates/: "
             + ", ".join(f"{page}.svg" for page in pages)
@@ -563,6 +705,7 @@ def _validate_style_spec(
     template_dir: Path,
     frontmatter: dict,
     body: str,
+    pages: list[str],
 ) -> None:
     """Reject Style workspaces outside the roster-free method contract."""
     errors: list[str] = []
@@ -632,18 +775,29 @@ def _validate_style_spec(
     elif len({item.strip().casefold() for item in keywords}) != len(keywords):
         errors.append("frontmatter keywords must be unique")
 
-    unexpected_source_entries = sorted(
-        path.relative_to(template_dir).as_posix()
-        + ("/" if path.is_dir() else "")
-        for path in template_dir.rglob("*")
-        if path.relative_to(template_dir).as_posix() != "design_spec.md"
-    )
-    if unexpected_source_entries:
+    if pages and not _has_qualified_roster_spec(template_dir):
         errors.append(
-            "style workspaces must contain only templates/design_spec.md; "
-            "unexpected template entry(s): "
-            + ", ".join(unexpected_source_entries)
+            "style workspaces must not contain page SVGs without a sibling "
+            "Layout or Deck owner: "
+            + ", ".join(f"{page}.svg" for page in pages)
         )
+
+    # The one-file packaging rule describes a workspace whose templates/ Style
+    # owns alone. A project root shares that directory with other kinds, so the
+    # rule there is only that Style itself contributes nothing but its spec.
+    if (template_dir / "design_spec.md").is_file():
+        unexpected_source_entries = sorted(
+            path.relative_to(template_dir).as_posix()
+            + ("/" if path.is_dir() else "")
+            for path in template_dir.rglob("*")
+            if path.relative_to(template_dir).as_posix() != "design_spec.md"
+        )
+        if unexpected_source_entries:
+            errors.append(
+                "style workspaces must contain only templates/design_spec.md; "
+                "unexpected template entry(s): "
+                + ", ".join(unexpected_source_entries)
+            )
 
     if expected_template_id is not None:
         unexpected_workspace_entries = sorted(
@@ -884,8 +1038,10 @@ def _validate_svg_template_spec(
     template_dir: Path,
     frontmatter: dict,
     pages: list[str],
+    *,
+    validate_payload: bool = True,
 ) -> None:
-    """Reject Layout/Deck workspaces whose registry facts drift from SVGs."""
+    """Validate Layout/Deck metadata and, when active, its SVG payload."""
     errors: list[str] = []
     id_key = KIND_CONFIG[kind]["id_key"]
     declared_id = str(frontmatter.get(id_key) or "").strip()
@@ -969,7 +1125,7 @@ def _validate_svg_template_spec(
             )
 
     svg_paths = [template_dir / f"{page}.svg" for page in pages]
-    if canvas is not None:
+    if validate_payload and canvas is not None:
         expected_viewbox = str(canvas["viewbox"])
         for svg_path in svg_paths:
             try:
@@ -993,7 +1149,7 @@ def _validate_svg_template_spec(
                     f"{expected_canvas!r}"
                 )
 
-    if svg_paths:
+    if validate_payload and svg_paths:
         try:
             from svg_to_pptx.pptx_package.template_structure import (
                 TemplateStructureError,
@@ -1012,6 +1168,30 @@ def _validate_svg_template_spec(
         raise SpecParseError(f"invalid {kind} specification:\n{details}")
 
 
+def validate_shadowed_deck_spec(
+    spec_path: str | Path,
+    declared_pages: list[str],
+) -> None:
+    """Validate a Deck spec whose SVG roster is overridden by Layout."""
+    path = Path(spec_path)
+    match = _SPEC_NAME_RE.fullmatch(path.name)
+    if match is None or match.group("kind") != "deck":
+        raise SpecParseError(
+            "shadowed Deck validation requires design_spec.deck.<id>.md"
+        )
+    _kind, filename_id, frontmatter, _body = validate_qualified_spec_identity(
+        path
+    )
+    _validate_svg_template_spec(
+        "deck",
+        filename_id,
+        path.parent,
+        frontmatter,
+        declared_pages,
+        validate_payload=False,
+    )
+
+
 # ---------------------------------------------------------------------------
 # Per-kind extraction
 # ---------------------------------------------------------------------------
@@ -1024,15 +1204,23 @@ def _extract_entry(
     """Build the index entry + extras for a single template."""
     template_root = template_dir
     template_dir = _template_content_dir(template_root)
-    if kind == "style" and template_dir == template_root:
-        raise SpecParseError(
-            "Style workspaces require templates/design_spec.md; "
-            "legacy-flat design_spec.md is not supported"
-        )
-    spec_path = template_dir / "design_spec.md"
+    if template_id is not None:
+        exact_spec = template_dir / "design_spec.md"
+        if not exact_spec.is_file():
+            raise SpecParseError(
+                "library workspaces require templates/design_spec.md; "
+                "kind-qualified specs belong only to shared project roots"
+            )
+    spec_path = _resolve_spec_path(template_dir, kind)
 
     frontmatter, body = _read_spec(spec_path)
     fm = frontmatter or {}
+
+    if fm.get(f"{kind}_id") == "TODO" or "<!-- TODO -->" in body:
+        raise SpecParseError(
+            "incomplete Design Spec skeleton: finish the TODO identity and design "
+            "sections before registration, then rerun --dry-run"
+        )
 
     declared_kind = fm.get("kind")
     if declared_kind not in (None, kind):
@@ -1079,6 +1267,7 @@ def _extract_entry(
             template_dir,
             fm,
             body,
+            pages,
         )
         entry = OrderedDict(
             summary=summary,
@@ -1123,7 +1312,7 @@ def _extract_entry(
     extras = OrderedDict(
         pages=pages,
         primary_color=str(primary_color),
-        page_prefix="templates/" if template_dir != template_root else "",
+        page_prefix="templates/",
         preview=(
             f"exports/{resolved_template_id}_template_preview.pptx"
             if (
@@ -1135,6 +1324,33 @@ def _extract_entry(
         ),
     )
     return {"entry": entry, "extras": extras}
+
+
+def _resolve_spec_path(template_dir: Path, kind: str) -> Path:
+    """Return the Design Spec one kind owns inside a template source directory.
+
+    A library workspace keeps the exact ``design_spec.md`` because
+    ``<kind_dir>/<template_id>/`` already names its kind and id. A project
+    workspace root has no such parent, so it keeps
+    ``design_spec.<kind>.<id>.md`` and may hold one spec per kind side by side.
+    """
+    qualified = _validate_spec_shape(template_dir)
+    exact = template_dir / "design_spec.md"
+    if exact.is_file():
+        return exact
+    matches = sorted(
+        path for path, declared_kind in qualified if declared_kind == kind
+    )
+    if len(matches) == 1:
+        return matches[0]
+    if not matches:
+        raise SpecParseError(
+            f"missing design_spec.md or design_spec.{kind}.<id>.md in {template_dir}"
+        )
+    raise SpecParseError(
+        f"{template_dir} declares kind {kind!r} more than once: "
+        + ", ".join(path.name for path in matches)
+    )
 
 
 def validate_brand_workspace(template_root: str | Path) -> dict:
@@ -1155,11 +1371,7 @@ def validate_style_workspace(template_root: str | Path) -> dict:
     scaffolding out of the Style contract.
     """
     root = Path(template_root)
-    expected_id = (
-        root.name
-        if root.resolve().parent == KIND_CONFIG["style"]["dir"].resolve()
-        else None
-    )
+    expected_id = root.name if get_library_scope(root, "style") is not None else None
     return _extract_entry("style", expected_id, root)
 
 
@@ -1172,6 +1384,8 @@ def _load_index(path: Path) -> "OrderedDict[str, dict]":
         return OrderedDict()
     raw_text = path.read_text(encoding="utf-8").strip() or "{}"
     raw = json.loads(raw_text)
+    if not isinstance(raw, dict):
+        raise SpecParseError(f"template index must be a JSON object: {path}")
     return OrderedDict(sorted(raw.items()))
 
 
@@ -1185,21 +1399,25 @@ def _write_index(path: Path, data: "OrderedDict[str, dict]", *, dry_run: bool) -
     path.write_text(payload, encoding="utf-8")
 
 
-def _enumerate_ids(kind: str) -> list[str]:
-    base = KIND_CONFIG[kind]["dir"]
+def _enumerate_ids(kind: str, scope: str = "builtin") -> list[str]:
+    base, _index = get_library_paths(kind, scope)
     if not base.exists():
         return []
     return sorted(
         p.name for p in base.iterdir()
         if p.is_dir()
-        and (
-            (p / "templates" / "design_spec.md").is_file()
-            or (p / "design_spec.md").is_file()
-        )
+        and (p / "templates" / "design_spec.md").is_file()
     )
 
 
-def _print_completion_card(kind: str, template_id: str, entry: dict, extras: dict) -> None:
+def _print_completion_card(
+    kind: str,
+    template_id: str,
+    entry: dict,
+    extras: dict,
+    *,
+    scope: str = "builtin",
+) -> None:
     pretty_kind = {
         "layout": "Layout",
         "deck": "Deck",
@@ -1216,7 +1434,8 @@ def _print_completion_card(kind: str, template_id: str, entry: dict, extras: dic
     print(f"## {pretty_kind} Registration Complete")
     print()
     print(f"**{pretty_kind} ID**: {template_id}")
-    print(f"**Path**: `templates/{dir_name}/{template_id}/`")
+    prefix = "templates/local" if scope == "local" else "templates"
+    print(f"**Path**: `{prefix}/{dir_name}/{template_id}/`")
     if kind in ("brand", "deck"):
         primary = entry.get("primary_color") or "—"
         print(f"**Primary Color**: {primary}")
@@ -1251,7 +1470,7 @@ def _print_completion_card(kind: str, template_id: str, entry: dict, extras: dic
 # Main
 # ---------------------------------------------------------------------------
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     require_skill_integrity()
     parser = argparse.ArgumentParser(
         description=(
@@ -1261,7 +1480,7 @@ def main() -> int:
     )
     parser.add_argument(
         "template_id", nargs="?",
-        help="Template directory id (under templates/<kind_dir>/). Omit with --rebuild-all.",
+        help="Template directory id (under templates/local/<kind_dir>/ by default). Omit with --rebuild-all.",
     )
     parser.add_argument(
         "--kind", choices=list(KIND_CONFIG.keys()), default="deck",
@@ -1271,30 +1490,64 @@ def main() -> int:
                         help="Rebuild every index entry within the chosen kind.")
     parser.add_argument("--dry-run", action="store_true",
                         help="Show what would be written without modifying any files.")
-    args = parser.parse_args()
+    parser.add_argument("--builtin", action="store_true",
+                        help="Maintain the distributed library instead of templates/local/.")
+    args = parser.parse_args(argv)
 
     if not args.template_id and not args.rebuild_all:
         parser.error("provide a template_id or use --rebuild-all")
 
-    cfg = KIND_CONFIG[args.kind]
-    base = cfg["dir"]
+    if args.template_id is not None and not is_safe_template_id(args.template_id):
+        parser.error(
+            "template_id must start with a Unicode letter, digit, or underscore, "
+            "contain only those characters, dots, or hyphens, and not end with a dot"
+        )
+
+    scope = "builtin" if args.builtin else "local"
+    base, index_path = get_library_paths(args.kind, scope)
+    other_scope = "local" if args.builtin else "builtin"
+    other_base, other_index_path = get_library_paths(args.kind, other_scope)
 
     if args.rebuild_all:
-        ids = _enumerate_ids(args.kind)
-        if not ids:
-            print(f"[OK] No {args.kind} directories found; index left empty.")
-            _write_index(cfg["index"], OrderedDict(), dry_run=args.dry_run)
-            return 0
+        ids = _enumerate_ids(args.kind, scope)
     else:
         ids = [args.template_id]
         spec_dir = base / args.template_id
         if not spec_dir.is_dir():
             print(f"Error: {args.kind} directory not found: {spec_dir}", file=sys.stderr)
+            if scope == "local" and (other_base / args.template_id).is_dir():
+                print(
+                    "For an official template, pass --builtin. For a personal template, "
+                    f"place it in skills/ppt-master/templates/local/{base.name}/{args.template_id}/.",
+                    file=sys.stderr,
+                )
             return 1
+
+    try:
+        other_index = _load_index(other_index_path)
+        index = OrderedDict() if args.rebuild_all else _load_index(index_path)
+    except (OSError, ValueError, SpecParseError) as exc:
+        print(f"Error: cannot read template index: {exc}", file=sys.stderr)
+        return 1
+    collisions = sorted(set(ids) & other_index.keys())
+    if collisions:
+        guidance = (
+            "Choose non-conflicting IDs, or pass --builtin to maintain official templates."
+            if scope == "local" else
+            "Choose non-conflicting IDs or rename the conflicting local templates first."
+        )
+        print(
+            f"Error: {args.kind} IDs already exist in the {other_scope} library: "
+            f"{', '.join(collisions)}. {guidance}",
+            file=sys.stderr,
+        )
+        return 1
 
     extracted: dict[str, dict] = {}
     for tid in ids:
         try:
+            if not is_safe_template_id(tid):
+                raise SpecParseError("unsafe template id; rename the workspace before registering")
             extracted[tid] = _extract_entry(args.kind, tid, base / tid)
         except SpecParseError as exc:
             print(f"Error: {tid}: {exc}", file=sys.stderr)
@@ -1303,17 +1556,16 @@ def main() -> int:
     if args.rebuild_all:
         index = OrderedDict((tid, extracted[tid]["entry"]) for tid in sorted(extracted))
     else:
-        index = _load_index(cfg["index"])
         for tid, payload in extracted.items():
             index[tid] = payload["entry"]
         index = OrderedDict(sorted(index.items()))
 
-    _write_index(cfg["index"], index, dry_run=args.dry_run)
+    _write_index(index_path, index, dry_run=args.dry_run)
 
     if not args.dry_run and not args.rebuild_all:
         tid = args.template_id
         _print_completion_card(
-            args.kind, tid, extracted[tid]["entry"], extracted[tid]["extras"]
+            args.kind, tid, extracted[tid]["entry"], extracted[tid]["extras"], scope=scope,
         )
         return 0
 

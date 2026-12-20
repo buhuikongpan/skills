@@ -1,7 +1,6 @@
 ---
 name: office-xlsx
 description: Read, create, and modify Excel workbooks (.xlsx), including data, formulas, formatting, and pandas analysis. Use for Excel inputs or deliverables. Load before running Office commands. Data and formula tasks skip visual inspection; inspect only for formatting or layout needs. Uses the system Python with openpyxl and pandas; formula recalculation and PDF export only when a system soffice is available.
-disable-model-invocation: true
 ---
 
 # Excel workbooks

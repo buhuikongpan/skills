@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720"
+  data-pptx-master="heu1_brand_master" data-pptx-master-name="Thesis Defense Brand"
+  data-pptx-layout="closing" data-pptx-layout-name="Closing">
+  <rect id="brand-master-background" x="0" y="0" width="1280" height="720" fill="#F2F2F2" data-pptx-layer="master" data-pptx-editable="false"/>
+  <image id="closing-logo" x="353" y="38" width="577" height="153" href="../images/logo_cover.png" preserveAspectRatio="xMidYMid meet" data-pptx-layer="layout" data-pptx-editable="false"/>
+  <rect id="closing-band-shadow" x="0" y="223" width="1280" height="8" fill="#000000" fill-opacity="0.10" data-pptx-layer="layout" data-pptx-editable="false"/>
+  <rect id="closing-band" x="0" y="231" width="1280" height="301" fill="#004EA2" data-pptx-layer="layout" data-pptx-editable="false"/>
+  <g id="closing-title-slot" data-pptx-placeholder="title" data-pptx-bounds="140 330 1000 140">
+    <text id="closing-title-slot-carrier" x="640" y="412" font-family='"Microsoft YaHei", "PingFang SC", Arial, sans-serif' font-size="88" fill="#F2F2F2" text-anchor="middle" font-weight="bold" data-pptx-carrier="true">{{THANK_YOU}}</text>
+  </g>
+</svg>

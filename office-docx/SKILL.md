@@ -1,7 +1,6 @@
 ---
 name: office-docx
 description: Create, read, edit, and check Word documents (.docx), including reports, letters, and formatted tables. Use when a DOCX file is an input or requested deliverable. Load this skill before running Office commands. Uses the system Python with python-docx; LibreOffice-based rendering or PDF export only when a system soffice is available.
-disable-model-invocation: true
 ---
 
 # Word documents

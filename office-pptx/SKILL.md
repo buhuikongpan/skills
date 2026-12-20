@@ -1,7 +1,6 @@
 ---
 name: office-pptx
 description: Create, read, edit, and check PowerPoint presentations (.pptx), including slide text, tables, images, and charts. Use when a PPTX file is an input or requested deliverable. Load this skill before running Office commands. Uses the system Python with python-pptx; slide rendering, images, and PDF export only when a system soffice is available.
-disable-model-invocation: true
 ---
 
 # PowerPoint presentations

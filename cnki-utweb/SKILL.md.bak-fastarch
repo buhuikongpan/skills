@@ -1,0 +1,54 @@
+---
+name: cnki-utweb
+description: 操作哈尔滨工程大学本科生毕业设计（论文）管理系统 u.cnki.net/utWeb 的界面：登录、打开过程文档表单、把 Markdown 按字段填进开题报告/任务书、上传附件、保存草稿、提交送审、读审核节点。当需要在毕设系统里填表、交材料、查审核状态或改已填内容时使用。走常驻 Chrome + CDP 附着驱动，首次要人工登录一次。
+disable-model-invocation: true   # 保持手动调用：只在 /skill:cnki-utweb 时加载
+---
+
+# 毕设系统（u.cnki.net/utWeb）界面操作
+
+所有动作都通过 `scripts/utweb.py` 驱动一个**常驻 Chrome**：`serve` 开一次窗口人工登录，之后每条命令附着到同一个标签页执行。登录 token 存在标签页的 `sessionStorage`（`ut_user_store`），关窗即失效——所以窗口必须一直开着，中途不要关浏览器、不要整页 reload。
+
+```bash
+U=~/.agents/skills/cnki-utweb/scripts/utweb.py
+python $U status      # 先看这三行：url / logged_in / form_items
+```
+
+跑任何操作前先 `status`。三行决定下一步：
+
+| status 结果 | 下一步 |
+|---|---|
+| 连接失败（CDP 无响应） | `python $U serve` 开窗 |
+| `logged_in: False` | 让用户在窗口里扫码/输密码，然后 `python $U token-save` |
+| `logged_in: True` | 直接干活 |
+
+## 填一份开题报告
+
+1. **打开表单**：`python $U form`。它会跳到「开题报告」列表页并点行内「提交」，输出 7 个字段的类型（textarea / ueditor / upload）。字段列表打不出来就是没进表单，看 `~/.utweb/dumps/form_fail.png`。
+2. **写 md**：一个字段一节，标题用表单上的字段名（`## 1、背景说明` 这种），模板见 `assets/开题报告.template.md`。
+3. **校验 + 试填**：`python $U fill 开题报告.md`。默认 dry-run：填完回读比对，**不点任何按钮**。
+   校验会逐字段打 `[ok]/[SHORT]/[MISS]/[FMT]` 并列出问题后中止——字数下限和日期格式都从表单自身的提示行里读，不要凭记忆判断（背景说明/主要内容 ≥200 字，工作方案 ≥100 字，起止时间要 `xxxx年xx月xx日至xxxx年xx月xx日（共xx周）`）。
+4. **落盘**：`--save` 点「保存草稿」，`--submit` 点「提交」。
+5. **看结果**：每条命令都会存快照到 `~/.utweb/dumps/<name>.{png,txt,html}`，回读的字段字数也在 `--- 回读 ---` 里。
+
+`fill` 是幂等的：改完 md 重跑一遍就整体覆盖，不用先清空。
+
+## 提交是不可逆的
+
+`--submit` 和 `submit --yes` 会真的送审，老师那边就能看见。跑之前把回读的字数、快照截图、md 内容给用户看一眼并拿到明确同意；用户没说要提交，就停在 `--save` 或不点按钮。
+
+试填、覆盖草稿、上传附件都可逆；提交、送审、撤回、删除不可逆。
+
+## 页面卡住时
+
+该路由整页 reload 会把 SPA 卡在四个点的 loading（页面文本为空、无网络请求），改 hash 也救不回来。用 `python $U restart --restore` 按端口 PID 重启浏览器并从 `~/.utweb/session.json` 恢复登录——这是唯一恢复手段，会话过期才需要用户重新扫码。跳页面永远用 `python $U nav <route>`（它只改 hash，做 SPA 内跳转）。
+
+## 换个文档 / 换年度
+
+表单路由、字段、字数限制都由服务端按 `documentType` 下发，不同文档（任务书 008_004_001_002 等）字段不同。`form` 打印的字段表就是当前文档的真实结构；填不上的字段说明 md 标题和它对不上。路由、DOM 细节、`utapi` 端点见 `references/selectors.md`。
+
+## 边界
+
+- 只碰用户本人的数据：学号 2023072233 / subjectId 4107。
+- 这套系统是学校的生产环境，别探索性地点「提交/送审/删除/撤回」。
+- 浏览器窗口是用户在用的，别抢占、别关它，也别在窗口里手动点——会和脚本抢输入。
+- 内容质量不归这个技能管：md 里写什么由 `/skill:chinese-academic-paper-writing` 之类负责，这里只负责把它搬到表单里。

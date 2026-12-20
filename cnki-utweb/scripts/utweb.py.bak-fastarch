@@ -1,0 +1,657 @@
+#!/usr/bin/env python
+"""utweb.py — 哈工程毕设系统（u.cnki.net/utWeb）界面驱动 CLI
+
+会话模型：登录 token 存在 sessionStorage 的 ut_user_store 里，关浏览器即失效。
+所以用「常驻 Chrome + CDP 附着」：serve 开一次窗人工登录，之后每条命令 attach
+到同一个 tab 执行，token 一直活着。
+
+  python utweb.py serve [--restore]   开窗（--restore 用 session.json 恢复登录）
+  python utweb.py status              当前页 + 登录态 + 是否在表单页
+  python utweb.py token-save          把当前登录态存进 session.json
+  python utweb.py restart [--restore] 按端口 PID 重启（页面卡死时用）
+  python utweb.py nav <route>         跳转（自动补 dp=hrbeu）
+  python utweb.py dump [--name X]     落盘快照 html/txt/png/controls
+  python utweb.py form                打开「开题报告」表单（列表 → 点提交）
+  python utweb.py fill X.md           校验 + 填表（默认不点任何按钮）
+  python utweb.py fill X.md --save    填完点「保存草稿」
+  python utweb.py submit --yes        点「提交」（不可逆）
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+import time
+import urllib.request
+
+STATE = pathlib.Path(os.environ.get("UTWEB_HOME") or (pathlib.Path.home() / ".utweb")).resolve()
+PROFILE = STATE / "profile"
+DUMPS = STATE / "dumps"
+LOGS = STATE / "logs"
+SESSION_FILE = STATE / "session.json"
+
+PORT = int(os.environ.get("UTWEB_PORT", "9333"))
+DP = os.environ.get("UTWEB_DP", "hrbeu")
+BASE = "https://u.cnki.net/utWeb/"
+
+DOC_TYPE = os.environ.get("UTWEB_DOC_TYPE", "008_004_001_001")
+LIST_ROUTE = "document/proposal?customType=008_004_001&code=008_004"
+HOME_ROUTE = "home/index"
+
+CHROME_CANDIDATES = [
+    r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+    r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+    os.path.expanduser(r"~\AppData\Local\Google\Chrome\Application\chrome.exe"),
+    "/usr/bin/google-chrome",
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+]
+
+CTRL_JS = r"""() => Array.from(document.querySelectorAll(
+ 'input,textarea,select,button,a,iframe,.el-select,[contenteditable]')).map((el, i) => ({
+  i, tag: el.tagName.toLowerCase(), type: el.type || '', id: el.id || '',
+  cls: String(el.className || '').slice(0, 70), ph: el.placeholder || '',
+  val: (el.value || '').slice(0, 60),
+  txt: (el.innerText || el.textContent || '').trim().slice(0, 40),
+  src: el.tagName === 'IFRAME' ? (el.id || '') + ':' + (el.src || '').slice(0, 80) : '',
+  vis: !!(el.offsetWidth || el.offsetHeight), dis: !!el.disabled }))"""
+
+LOGIN_JS = r"""() => {
+  let st = null;
+  try { st = JSON.parse(sessionStorage.getItem('ut_user_store') || 'null'); } catch (e) {}
+  const tok = (st && st.token) || '';
+  return { url: location.href, hasToken: !!tok, school: (st && st.schoolCode) || '' };
+}"""
+
+# label 是多行：第 1 行字段名，其余行是约束提示（（不低于200字）/填写格式/富文本注意事项）
+FORM_MAP_JS = r"""() => {
+  const linesOf = (el) => el ? el.innerText.split(String.fromCharCode(10)).map(s => s.replace(/\s+/g, ' ').trim()).filter(Boolean) : [];
+  return Array.from(document.querySelectorAll('.el-form-item')).map((fi, i) => {
+    const lines = linesOf(fi.querySelector('.el-form-item__label'));
+    const title = (lines[0] || '').split('（')[0].split('(')[0].trim();
+    const ta = fi.querySelector('textarea');
+    const ue = fi.querySelector('iframe[id^=ueditor]');
+    return {
+      i, title, note: lines.slice(1).join(' '),
+      taId: ta ? ta.id : '', ueditor: ue ? ue.id : '',
+      upload: !!fi.querySelector('.el-upload'),
+      value: ta ? ta.value : '',
+    };
+  });
+}"""
+
+READ_FORM_JS = r"""() => {
+  const linesOf = (el) => el ? el.innerText.split(String.fromCharCode(10)).map(s => s.replace(/\s+/g, ' ').trim()).filter(Boolean) : [];
+  const rows = Array.from(document.querySelectorAll('.el-form-item')).map((fi, i) => {
+    const lines = linesOf(fi.querySelector('.el-form-item__label'));
+    const title = (lines[0] || '').split('（')[0].split('(')[0].trim();
+    const ta = fi.querySelector('textarea');
+    const ue = fi.querySelector('iframe[id^=ueditor]');
+    let text = ta ? ta.value : '';
+    if (ue) { try { text = ue.contentDocument.body.innerText; } catch (e) { text = ''; } }
+    return { i, title, note: lines.slice(1).join(' '), text: text.trim() };
+  });
+  return {
+    items: rows,
+    buttons: Array.from(document.querySelectorAll('.el-button'))
+      .filter(b => b.offsetWidth || b.offsetHeight).map(b => b.innerText.trim()),
+    attachments: Array.from(document.querySelectorAll('.el-upload-list__item-name')).map(e => e.innerText.trim()),
+  };
+}"""
+
+SET_TEXTAREA_JS = r"""(args) => {
+  const idx = args[0], text = args[1];
+  const fi = document.querySelectorAll('.el-form-item')[idx];
+  const ta = fi && fi.querySelector('textarea');
+  if (!ta) return { ok: false, err: 'no textarea' };
+  const proto = Object.getPrototypeOf(ta);
+  Object.getOwnPropertyDescriptor(proto, 'value').set.call(ta, text);
+  ta.dispatchEvent(new Event('input', { bubbles: true }));
+  ta.dispatchEvent(new Event('change', { bubbles: true }));
+  ta.dispatchEvent(new Event('blur', { bubbles: true }));
+  return { ok: true, len: ta.value.length };
+}"""
+
+SET_UEDITOR_JS = r"""(args) => {
+  const idx = args[0], html = args[1];
+  const fi = document.querySelectorAll('.el-form-item')[idx];
+  const frame = fi && fi.querySelector('iframe[id^=ueditor]');
+  if (!frame) return { ok: false, err: 'no iframe' };
+  const body = frame.contentDocument && frame.contentDocument.body;
+  const insts = (window.UE && window.UE.instants) || {};
+  const key = Object.keys(insts).find(k => insts[k] && insts[k].iframe && insts[k].iframe.id === frame.id);
+  const ue = key ? insts[key] : null;
+  const plain = (h) => (h || '').replace(/<[^>]*>/g, '').replace(/\s/g, '').length;
+  const want = plain(html);
+  if (ue) {
+    ue.setContent(html);
+    try { ue.sync(); } catch (e) {}
+  }
+  const domLen = () => (body.innerText || '').replace(/\s/g, '').length;
+  if (!ue || Math.abs(domLen() - want) > 2) {
+    body.innerHTML = html;
+    body.dispatchEvent(new Event('input', { bubbles: true }));
+    if (ue) { try { ue.sync(); } catch (e) {} }
+  }
+  return { ok: Math.abs(domLen() - want) <= 2, key: key || '(dom)', want, got: domLen() };
+}"""
+
+
+# ------------------------------------------------------------------ utils
+def route_url(route: str) -> str:
+    """hash 路由必须带 dp=<校代码>，否则被重定向到「域名不一致」错误页。"""
+    route = route.lstrip("/")
+    if route.startswith("http"):
+        return route
+    if "#" not in route:
+        route = "#/" + route
+    head, _, query = route.partition("?")
+    if "dp=" not in query:
+        query = (query + "&dp=" + DP) if query else ("dp=" + DP)
+    return BASE + head + "?" + query
+
+
+def chrome_path() -> str:
+    for cand in list(CHROME_CANDIDATES) + [os.environ.get("UTWEB_CHROME", "")]:
+        if cand and os.path.exists(cand):
+            return cand
+    found = shutil.which("chrome") or shutil.which("google-chrome")
+    if found:
+        return found
+    raise SystemExit("未找到 Chrome；设置环境变量 UTWEB_CHROME 指向 chrome.exe")
+
+
+def cdp_alive() -> bool:
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{PORT}/json/version", timeout=1.5) as r:
+            return r.status == 200
+    except Exception:
+        return False
+
+
+def cdp_pids() -> list[int]:
+    """按 CDP 端口找监听 PID（只杀这个 PID，不按进程名批量杀）。"""
+    try:
+        out = subprocess.run(["netstat", "-ano"], capture_output=True, text=True,
+                             encoding="gbk", errors="replace").stdout
+    except Exception:
+        return []
+    pids = set()
+    for line in out.splitlines():
+        if f":{PORT}" in line and "LISTENING" in line.upper():
+            tail = line.split()[-1]
+            if tail.isdigit():
+                pids.add(int(tail))
+    return sorted(pids)
+
+
+def attach(pw):
+    if not cdp_alive():
+        raise SystemExit(f"CDP {PORT} 无响应：先运行  python utweb.py serve [--restore]")
+    browser = pw.chromium.connect_over_cdp(f"http://127.0.0.1:{PORT}")
+    ctx = browser.contexts[0]
+    pages = [pg for pg in ctx.pages if not pg.is_closed()]
+    return browser, ctx, (pages[-1] if pages else ctx.new_page())
+
+
+def slug(url: str) -> str:
+    tail = url.split("#", 1)[-1] or "root"
+    return re.sub(r"[^0-9A-Za-z]+", "_", tail).strip("_")[:60] or "root"
+
+
+def snapshot(page, name: str | None = None) -> pathlib.Path:
+    DUMPS.mkdir(parents=True, exist_ok=True)
+    name = name or time.strftime("%m%d_%H%M%S_") + slug(page.url)
+    (DUMPS / f"{name}.html").write_text(page.content(), encoding="utf-8")
+    (DUMPS / f"{name}.txt").write_text(page.inner_text("body"), encoding="utf-8")
+    try:
+        page.screenshot(path=str(DUMPS / f"{name}.png"), full_page=True)
+    except Exception:
+        page.screenshot(path=str(DUMPS / f"{name}.png"))
+    (DUMPS / f"{name}.controls.json").write_text(
+        json.dumps({"url": page.url, "controls": page.evaluate(CTRL_JS)},
+                   ensure_ascii=False, indent=1), encoding="utf-8")
+    return DUMPS / name
+
+
+def spa_goto(page, route: str, wait: float = 3.0):
+    """SPA 内跳转：只改 hash，不整页 reload（reload 该路由会卡死在 loading）。"""
+    page.evaluate("(h) => { location.hash = h; }", "#/" + route.lstrip("/").lstrip("#"))
+    page.wait_for_timeout(wait * 1000)
+
+
+# ------------------------------------------------------------------ markdown
+FIELD_ALIASES = {
+    "起止时间": ["起止时间", "时间", "周期"],
+    "1、背景说明": ["背景说明", "背景", "研究目的", "研究意义"],
+    "2、主要内容": ["主要内容", "研究内容", "工作内容"],
+    "3、工作方案": ["工作方案", "技术路线", "研究方法", "方案"],
+    "4、进度安排": ["进度安排", "进度计划", "进度"],
+    "5、主要参考资料": ["主要参考资料", "参考资料", "参考文献"],
+}
+
+
+def norm(s: str) -> str:
+    s = re.sub(r"[（(][^）)]*[）)]", "", s or "")
+    s = re.sub(r"^\s*\d+[、.．]\s*", "", s)
+    s = re.sub(r"[\s\"'“”‘’《》<>\-—_·:：,，。.;；]", "", s)
+    return s.lower()
+
+
+def parse_md(path: pathlib.Path) -> dict[str, str]:
+    """`## 标题` → 正文。标题就用真实字段名（「5、主要参考资料」等）。"""
+    sections: dict[str, list[str]] = {}
+    cur = None
+    for line in path.read_text(encoding="utf-8").splitlines():
+        m = re.match(r"^#{1,4}\s+(.*)$", line)
+        if m:
+            cur = m.group(1).strip()
+            sections.setdefault(cur, [])
+        elif cur is not None:
+            sections[cur].append(line)
+    return {k: "\n".join(v).strip() for k, v in sections.items()}
+
+
+def match_sections(md: dict[str, str], titles: list[str]) -> dict[str, str]:
+    """md 章节 → 表单字段（双向包含匹配，别名兜底）。"""
+    out: dict[str, str] = {}
+    used: set[str] = set()
+    for title in titles:
+        ntitle = norm(title)
+        hit = None
+        for key in md:
+            if key in used:
+                continue
+            nk = norm(key)
+            if nk and (nk == ntitle or nk in ntitle or ntitle in nk):
+                hit = key
+                break
+        if hit is None:
+            for key in md:
+                if key in used:
+                    continue
+                for alias in FIELD_ALIASES.get(title, []):
+                    if norm(alias) and norm(alias) in norm(key):
+                        hit = key
+                        break
+                if hit:
+                    break
+        if hit:
+            out[title] = md[hit]
+            used.add(hit)
+    return out
+
+
+def min_chars(text: str) -> int:
+    m = re.search(r"不低于\s*(\d+)\s*字", text or "")
+    return int(m.group(1)) if m else 0
+
+
+def count_chars(s: str) -> int:
+    return len(re.sub(r"\s", "", s or ""))
+
+
+DATE_RE = re.compile(
+    r"\d{4}\s*年\s*\d{1,2}\s*月\s*\d{1,2}\s*日\s*至\s*"
+    r"\d{4}\s*年\s*\d{1,2}\s*月\s*\d{1,2}\s*日\s*[（(]\s*共\s*\d+\s*周\s*[）)]")
+
+ATTACH_EXT = (".doc", ".docx", ".pdf", ".wps", ".rar", ".zip")
+
+
+def md_to_html(text: str) -> str:
+    """极简 md → HTML（段落 / 换行 / 加粗），UEditor 走 setContent。"""
+
+    def esc(s: str) -> str:
+        return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+    blocks = [b.strip() for b in re.split(r"\n\s*\n", text or "") if b.strip()]
+    html = []
+    for block in blocks:
+        lines = [l.strip() for l in block.splitlines() if l.strip()]
+        inner = "<br/>".join(esc(l) for l in lines)
+        inner = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", inner)
+        html.append(f"<p>{inner}</p>")
+    return "".join(html)
+
+
+# ------------------------------------------------------------------ commands
+def cmd_serve(a):
+    PROFILE.mkdir(parents=True, exist_ok=True)
+    if cdp_alive():
+        print(f"[serve] 已有 Chrome 监听 {PORT}，跳过启动")
+        return 0
+    restore = getattr(a, "restore", False) and SESSION_FILE.exists()
+    start = "about:blank" if restore else route_url("login?r=%d" % int(time.time() * 1000))
+    args = [os.environ.get("UTWEB_CHROME") or chrome_path(),
+            f"--remote-debugging-port={PORT}",
+            f"--user-data-dir={PROFILE}",
+            "--no-first-run", "--no-default-browser-check",
+            "--disable-blink-features=AutomationControlled",
+            "--start-maximized", start]
+    if a.headless:
+        args = [x for x in args if x != "--start-maximized"] + ["--headless=new", "--window-size=1680,1000"]
+    LOGS.mkdir(parents=True, exist_ok=True)
+    log = open(LOGS / "chrome.log", "a", encoding="utf-8")
+    subprocess.Popen(args, stdout=log, stderr=log, close_fds=True)
+    for _ in range(60):
+        time.sleep(0.25)
+        if cdp_alive():
+            print(f"[serve] Chrome 已启动，CDP http://127.0.0.1:{PORT}")
+            if restore:
+                _inject_session()
+                print("[serve] 已用 session.json 恢复登录态")
+            else:
+                print("[serve] 需要登录：在窗口里扫码/输密码，然后跑 utweb.py token-save")
+            return 0
+    raise SystemExit("[serve] 启动超时：CDP 端口无响应")
+
+
+def _inject_session():
+    from playwright.sync_api import sync_playwright
+    raw = json.loads(SESSION_FILE.read_text(encoding="utf-8"))["ut_user_store"]
+    val = raw if isinstance(raw, str) else json.dumps(raw, ensure_ascii=False)
+    with sync_playwright() as pw:
+        browser = pw.chromium.connect_over_cdp(f"http://127.0.0.1:{PORT}")
+        page = [pg for pg in browser.contexts[0].pages if not pg.is_closed()][0]
+        page.add_init_script(
+            "try{sessionStorage.setItem('ut_user_store', %s);}catch(e){}" % json.dumps(val))
+        page.goto(BASE + "#/" + HOME_ROUTE + "?dp=" + DP, wait_until="domcontentloaded")
+        page.wait_for_timeout(3500)
+
+
+def cmd_restart(a):
+    pids = cdp_pids()
+    for pid in pids:
+        subprocess.run(["powershell", "-NoProfile", "-Command", f"Stop-Process -Id {pid} -Force"])
+        print(f"[restart] 结束 pid {pid}")
+    if not pids:
+        print("[restart] 端口上没有 Chrome")
+    time.sleep(1.5)
+    return cmd_serve(a)
+
+
+def cmd_token_save(a):
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as pw:
+        _, _, page = attach(pw)
+        st = page.evaluate("() => sessionStorage.getItem('ut_user_store')")
+        if not st:
+            raise SystemExit("[token-save] sessionStorage 无 ut_user_store：先登录")
+        SESSION_FILE.parent.mkdir(parents=True, exist_ok=True)
+        SESSION_FILE.write_text(json.dumps(
+            {"ut_user_store": st, "saved_at": time.strftime("%Y-%m-%d %H:%M:%S")},
+            ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"[token-save] 已写 {SESSION_FILE}")
+        return 0
+
+
+def cmd_status(a):
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as pw:
+        _, _, page = attach(pw)
+        st = page.evaluate(LOGIN_JS)
+        n_form = len(page.query_selector_all(".el-form-item"))
+        print(f"url       : {st['url']}")
+        print(f"logged_in : {st['hasToken']}")
+        print(f"form_items: {n_form}")
+        if not st["hasToken"]:
+            print("[hint] 未登录：窗口里登录，然后 utweb.py token-save")
+        return 0
+
+
+def cmd_nav(a):
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as pw:
+        _, _, page = attach(pw)
+        spa_goto(page, a.route, a.wait)
+        print(f"url: {page.url}")
+        if a.dump:
+            print(f"snapshot: {snapshot(page, a.name)}")
+        return 0
+
+
+def cmd_dump(a):
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as pw:
+        _, _, page = attach(pw)
+        path = snapshot(page, a.name)
+        print(f"url: {page.url}")
+        print(f"snapshot: {path}")
+        print("--- text (head) ---")
+        print((DUMPS / f"{path.name}.txt").read_text(encoding="utf-8")[:a.chars])
+        return 0
+
+
+def in_form(page) -> bool:
+    """判断是否在目标文档的表单页：其它文档的表单、列表页的搜索表单同样有 .el-form-item。"""
+    return DOC_TYPE in page.url and bool(page.query_selector("iframe[id^=ueditor]"))
+
+
+def open_form(page, wait: float = 8.0) -> bool:
+    """列表页 → 点行内「提交/编辑」进入目标文档表单页。"""
+    if in_form(page):
+        return True
+    spa_goto(page, LIST_ROUTE, 3.0)
+    row = page.locator(".el-table__row").first
+    for label in ("提交", "编辑", "查看详情", "查看"):
+        btn = row.get_by_text(label, exact=True)
+        if btn.count() and btn.first.is_visible():
+            btn.first.click()
+            break
+    else:
+        return False
+    for _ in range(int(wait * 4)):
+        page.wait_for_timeout(250)
+        if in_form(page):
+            return True
+    return False
+
+
+def cmd_form(a):
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as pw:
+        _, _, page = attach(pw)
+        ok = open_form(page)
+        print(f"url: {page.url}")
+        if not ok:
+            snapshot(page, "form_fail")
+            print("[form] 没打开表单：检查列表页按钮/登录态，见 dumps/form_fail.*")
+            return 2
+        for it in page.evaluate(FORM_MAP_JS):
+            kind = "ueditor" if it["ueditor"] else ("upload" if it["upload"] else "textarea")
+            note = " ".join(it["note"].split())[:44]
+            print(f"  [{kind:>8}] {it['title']}" + (f"  ·{note}" if note else ""))
+        return 0
+
+
+def cmd_fill(a):
+    from playwright.sync_api import sync_playwright
+    md_path = pathlib.Path(a.md).resolve()
+    if not md_path.exists():
+        raise SystemExit(f"找不到 {md_path}")
+    md = parse_md(md_path)
+    print(f"[fill] md 章节: {list(md.keys())}")
+
+    with sync_playwright() as pw:
+        _, _, page = attach(pw)
+        if not open_form(page):
+            snapshot(page, "fill_noform")
+            raise SystemExit("[fill] 表单未打开，已存快照 dumps/fill_noform.*")
+
+        items = page.evaluate(FORM_MAP_JS)
+        fields = [it for it in items if not it["upload"] and not it["title"].startswith("附件")]
+        mapped = match_sections(md, [it["title"] for it in fields])
+
+        attach_files: list[pathlib.Path] = []
+        for key, body in md.items():
+            if norm(key).startswith("附件"):
+                for line in body.splitlines():
+                    line = line.strip().lstrip("-*").strip()
+                    if not line:
+                        continue
+                    cand = md_path.parent / line
+                    attach_files.append(cand if cand.exists() else pathlib.Path(line))
+
+        problems: list[str] = []
+        print("--- 校验 ---")
+        for it in fields:
+            title = it["title"]
+            text = mapped.get(title, "")
+            need = min_chars(title + " " + it["note"])
+            got = count_chars(text)
+            if not text:
+                problems.append(f"{title}: md 里没找到对应章节")
+                print(f"  [MISS ] {title}")
+                continue
+            if need and got < need:
+                problems.append(f"{title}: 只有 {got} 字，要求 ≥{need}")
+                print(f"  [SHORT] {title}: {got} < {need}")
+                continue
+            if "起止时间" in title and not DATE_RE.search(text):
+                problems.append(f"{title}: 格式应为 xxxx年xx月xx日至xxxx年xx月xx日（共xx周）")
+                print(f"  [FMT  ] {title}: {text[:40]}")
+                continue
+            print(f"  [ok   ] {title}: {got} 字" + (f" / ≥{need}" if need else ""))
+        for f in attach_files:
+            if not f.exists():
+                problems.append(f"附件不存在: {f}")
+            elif f.suffix.lower() not in ATTACH_EXT:
+                problems.append(f"附件类型不支持({f.suffix}): {f.name}，允许 {ATTACH_EXT}")
+        if len(attach_files) > 5:
+            problems.append(f"附件 {len(attach_files)} 个 > 上限 5")
+
+        if problems and not a.force:
+            print("--- 中止：先修 md ---")
+            for p in problems:
+                print("  !", p)
+            return 2
+
+        print("--- 填写 ---")
+        for it in fields:
+            text = mapped.get(it["title"], "")
+            if not text:
+                continue
+            if it["ueditor"]:
+                res = page.evaluate(SET_UEDITOR_JS, [it["i"], md_to_html(text)])
+            else:
+                res = page.evaluate(SET_TEXTAREA_JS, [it["i"], text])
+            print(f"  {it['title']}: {res}")
+
+        if attach_files and not a.no_attach:
+            page.locator("input.el-upload__input").set_input_files([str(f) for f in attach_files])
+            print(f"  [upload] 已选 {len(attach_files)} 个文件，等上传…")
+            page.wait_for_timeout(4000)
+
+        page.wait_for_timeout(1200)
+        state = page.evaluate(READ_FORM_JS)
+        print("--- 回读 ---")
+        for it in state["items"]:
+            if it["title"] in mapped:
+                print(f"  {it['title']}: {count_chars(it['text'])} 字")
+        if state["attachments"]:
+            print(f"  附件页显示: {state['attachments']}")
+        print(f"快照: {snapshot(page, a.name or 'fill')}")
+
+        if a.save or a.submit:
+            click = "保存草稿" if a.save else "提交"
+            page.locator(f".el-button:has-text('{click}')").last.click()
+            page.wait_for_timeout(2500)
+            box = page.locator(".el-message-box")
+            if box.count() and box.first.is_visible():
+                confirm = box.get_by_text("确定", exact=True)
+                if confirm.count():
+                    confirm.first.click()
+                    page.wait_for_timeout(2500)
+            toast = page.locator(".el-message").last
+            print(f"[{click}] 提示: {toast.inner_text().strip() if toast.count() else '(无 toast)'}")
+            print(f"快照: {snapshot(page, 'after_' + click)}")
+        else:
+            print("[fill] 已填但未点任何按钮（dry-run）。确认无误后加 --save 或 --submit")
+        return 0
+
+
+def cmd_submit(a):
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as pw:
+        _, _, page = attach(pw)
+        if not page.query_selector_all(".el-form-item"):
+            raise SystemExit("[submit] 当前不在表单页：先 fill")
+        state = page.evaluate(READ_FORM_JS)
+        print("--- 当前表单 ---")
+        for it in state["items"]:
+            if it["title"]:
+                print(f"  {it['title']}: {count_chars(it['text'])} 字")
+        if not a.yes:
+            raise SystemExit("[submit] 不可逆操作：核对无误后加 --yes")
+        page.locator(".el-button:has-text('提交')").last.click()
+        page.wait_for_timeout(2500)
+        box = page.locator(".el-message-box")
+        if box.count() and box.first.is_visible():
+            confirm = box.get_by_text("确定", exact=True)
+            if confirm.count():
+                confirm.first.click()
+        page.wait_for_timeout(3000)
+        toast = page.locator(".el-message").last
+        print(f"[submit] 提示: {toast.inner_text().strip() if toast.count() else '(无 toast)'}")
+        print(f"快照: {snapshot(page, 'after_submit')}")
+        return 0
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="utweb.py", description="哈工程毕设系统界面驱动")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    s = sub.add_parser("serve", help="启动常驻 Chrome（CDP）")
+    s.add_argument("--headless", action="store_true")
+    s.add_argument("--restore", action="store_true", help="用 session.json 恢复登录态")
+    s.set_defaults(f=cmd_serve)
+
+    s = sub.add_parser("restart", help="按端口 PID 重启 Chrome")
+    s.add_argument("--headless", action="store_true")
+    s.add_argument("--restore", action="store_true")
+    s.set_defaults(f=cmd_restart)
+
+    s = sub.add_parser("token-save", help="保存当前登录态到 session.json")
+    s.set_defaults(f=cmd_token_save)
+
+    s = sub.add_parser("status", help="当前页 + 登录态")
+    s.set_defaults(f=cmd_status)
+
+    s = sub.add_parser("nav", help="跳转 hash 路由")
+    s.add_argument("route")
+    s.add_argument("--wait", type=float, default=3.0)
+    s.add_argument("--dump", action="store_true")
+    s.add_argument("--name")
+    s.set_defaults(f=cmd_nav)
+
+    s = sub.add_parser("dump", help="落盘当前页快照")
+    s.add_argument("--name")
+    s.add_argument("--chars", type=int, default=1200)
+    s.set_defaults(f=cmd_dump)
+
+    s = sub.add_parser("form", help="打开开题报告表单")
+    s.set_defaults(f=cmd_form)
+
+    s = sub.add_parser("fill", help="按 md 填表")
+    s.add_argument("md")
+    s.add_argument("--save", action="store_true", help="填完点保存草稿")
+    s.add_argument("--submit", action="store_true", help="填完点提交（不可逆）")
+    s.add_argument("--force", action="store_true", help="校验不过也继续填")
+    s.add_argument("--no-attach", action="store_true", help="跳过附件上传")
+    s.add_argument("--name")
+    s.set_defaults(f=cmd_fill)
+
+    s = sub.add_parser("submit", help="提交当前表单（需 --yes）")
+    s.add_argument("--yes", action="store_true")
+    s.set_defaults(f=cmd_submit)
+
+    a = ap.parse_args(argv)
+    return a.f(a)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,4 @@
+[submodule "chinese-academic-paper-writing"]
+	path = chinese-academic-paper-writing
+	url = https://github.com/buhuikongpan/chinese-academic-paper-writing.git
+	branch = main

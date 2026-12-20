@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720"
+  data-pptx-master="heu1_brand_master" data-pptx-master-name="Thesis Defense Brand"
+  data-pptx-layout="agenda" data-pptx-layout-name="Agenda">
+  <rect id="brand-master-background" x="0" y="0" width="1280" height="720" fill="#F2F2F2" data-pptx-layer="master" data-pptx-editable="false"/>
+  <rect id="agenda-disc-rim" x="-183.04" y="186.53" width="593.36" height="322.67" fill="#00B0F0" rx="161.33" data-pptx-layer="layout" data-pptx-editable="false"/>
+  <rect id="agenda-disc" x="-162.6" y="201.73" width="552.4" height="296.34" fill="#004EA2" rx="148.17" data-pptx-layer="layout" data-pptx-editable="false"/>
+  <image id="agenda-logo" x="526" y="647" width="228" height="61" href="../images/logo_toc.png" preserveAspectRatio="xMidYMid meet" data-pptx-layer="layout" data-pptx-editable="false"/>
+  <text id="agenda-disc-title" x="167.7" y="340.2" font-family='"Microsoft YaHei", "PingFang SC", Arial, sans-serif' font-size="78.2" fill="#FFFFFF" text-anchor="middle" font-weight="bold" data-pptx-layer="layout" data-pptx-editable="false">目 录</text>
+  <text id="agenda-disc-subtitle" x="167.7" y="416" font-family='"Microsoft YaHei", "PingFang SC", Arial, sans-serif' font-size="32" fill="#FFFFFF" text-anchor="middle" font-weight="bold" data-pptx-frame="40 388 256 40" data-pptx-layer="layout" data-pptx-editable="false">CONTENTS</text>
+  <rect id="agenda-num-1-plate" x="543.41" y="114.33" width="82.84" height="60.59" fill="#004EA2" rx="10.1" data-pptx-layer="layout" data-pptx-editable="false"/>
+  <text id="agenda-num-1" x="584.8" y="152.63" font-family='"Microsoft YaHei", "PingFang SC", Arial, sans-serif' font-size="32" fill="#FFFFFF" text-anchor="middle" font-weight="bold" data-pptx-layer="layout" data-pptx-editable="false">01</text>
+  <rect id="agenda-item-1-pill" x="681.93" y="114.33" width="419.4" height="60.59" fill="#004EA2" rx="30.3" data-pptx-layer="layout" data-pptx-editable="false"/>
+  <rect id="agenda-num-2-plate" x="543.41" y="215.95" width="82.84" height="60.59" fill="#004EA2" rx="10.1" data-pptx-layer="layout" data-pptx-editable="false"/>
+  <text id="agenda-num-2" x="584.8" y="254.25" font-family='"Microsoft YaHei", "PingFang SC", Arial, sans-serif' font-size="32" fill="#FFFFFF" text-anchor="middle" font-weight="bold" data-pptx-layer="layout" data-pptx-editable="false">02</text>
+  <rect id="agenda-item-2-pill" x="681.93" y="215.95" width="419.4" height="60.59" fill="#004EA2" rx="30.3" data-pptx-layer="layout" data-pptx-editable="false"/>
+  <rect id="agenda-num-3-plate" x="543.41" y="317.57" width="82.84" height="60.59" fill="#004EA2" rx="10.1" data-pptx-layer="layout" data-pptx-editable="false"/>
+  <text id="agenda-num-3" x="584.8" y="355.87" font-family='"Microsoft YaHei", "PingFang SC", Arial, sans-serif' font-size="32" fill="#FFFFFF" text-anchor="middle" font-weight="bold" data-pptx-layer="layout" data-pptx-editable="false">03</text>
+  <rect id="agenda-item-3-pill" x="681.93" y="317.57" width="419.4" height="60.59" fill="#004EA2" rx="30.3" data-pptx-layer="layout" data-pptx-editable="false"/>
+  <rect id="agenda-num-4-plate" x="543.41" y="419.19" width="82.84" height="60.59" fill="#004EA2" rx="10.1" data-pptx-layer="layout" data-pptx-editable="false"/>
+  <text id="agenda-num-4" x="584.8" y="457.49" font-family='"Microsoft YaHei", "PingFang SC", Arial, sans-serif' font-size="32" fill="#FFFFFF" text-anchor="middle" font-weight="bold" data-pptx-layer="layout" data-pptx-editable="false">04</text>
+  <rect id="agenda-item-4-pill" x="681.93" y="419.19" width="419.4" height="60.59" fill="#004EA2" rx="30.3" data-pptx-layer="layout" data-pptx-editable="false"/>
+  <rect id="agenda-num-5-plate" x="543.41" y="520.81" width="82.84" height="60.59" fill="#004EA2" rx="10.1" data-pptx-layer="layout" data-pptx-editable="false"/>
+  <text id="agenda-num-5" x="584.8" y="559.11" font-family='"Microsoft YaHei", "PingFang SC", Arial, sans-serif' font-size="32" fill="#FFFFFF" text-anchor="middle" font-weight="bold" data-pptx-layer="layout" data-pptx-editable="false">05</text>
+  <rect id="agenda-item-5-pill" x="681.93" y="520.81" width="419.4" height="60.59" fill="#004EA2" rx="30.3" data-pptx-layer="layout" data-pptx-editable="false"/>
+  <g id="agenda-item-1-slot" data-pptx-placeholder="body" data-pptx-idx="1" data-pptx-bounds="690 114.33 402 60">
+    <text id="agenda-item-1-slot-carrier" x="891.6" y="152.63" font-family='"Microsoft YaHei", "PingFang SC", Arial, sans-serif' font-size="32" fill="#FFFFFF" text-anchor="middle" font-weight="bold" data-pptx-carrier="true">{{TOC_ITEM_1}}</text>
+  </g>
+  <g id="agenda-item-2-slot" data-pptx-placeholder="body" data-pptx-idx="2" data-pptx-bounds="690 215.95 402 60">
+    <text id="agenda-item-2-slot-carrier" x="891.6" y="254.25" font-family='"Microsoft YaHei", "PingFang SC", Arial, sans-serif' font-size="32" fill="#FFFFFF" text-anchor="middle" font-weight="bold" data-pptx-carrier="true">{{TOC_ITEM_2}}</text>
+  </g>
+  <g id="agenda-item-3-slot" data-pptx-placeholder="body" data-pptx-idx="3" data-pptx-bounds="690 317.57 402 60">
+    <text id="agenda-item-3-slot-carrier" x="891.6" y="355.87" font-family='"Microsoft YaHei", "PingFang SC", Arial, sans-serif' font-size="32" fill="#FFFFFF" text-anchor="middle" font-weight="bold" data-pptx-carrier="true">{{TOC_ITEM_3}}</text>
+  </g>
+  <g id="agenda-item-4-slot" data-pptx-placeholder="body" data-pptx-idx="4" data-pptx-bounds="690 419.19 402 60">
+    <text id="agenda-item-4-slot-carrier" x="891.6" y="457.49" font-family='"Microsoft YaHei", "PingFang SC", Arial, sans-serif' font-size="32" fill="#FFFFFF" text-anchor="middle" font-weight="bold" data-pptx-carrier="true">{{TOC_ITEM_4}}</text>
+  </g>
+  <g id="agenda-item-5-slot" data-pptx-placeholder="body" data-pptx-idx="5" data-pptx-bounds="690 520.81 402 60">
+    <text id="agenda-item-5-slot-carrier" x="891.6" y="559.11" font-family='"Microsoft YaHei", "PingFang SC", Arial, sans-serif' font-size="32" fill="#FFFFFF" text-anchor="middle" font-weight="bold" data-pptx-carrier="true">{{TOC_ITEM_5}}</text>
+  </g>
+</svg>

@@ -1,2 +1,6 @@
 __pycache__/
 *.pyc
+
+# 打包产物 / 本地生成物（不入库）
+*.rar
+ppt-master/projects/kaiti_dabian_ppt169_20261129/

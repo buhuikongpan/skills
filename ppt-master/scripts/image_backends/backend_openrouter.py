@@ -33,8 +33,12 @@ from image_backends.backend_common import (
     MAX_RETRIES,
     decode_data_uri,
     find_data_uri,
+    http_error,
+    is_permanent_error,
     is_rate_limit_error,
+    nearest_aspect_ratio,
     normalize_image_size,
+    note_aspect_ratio,
     resolve_output_path,
     retry_delay,
     save_image_bytes,
@@ -51,9 +55,9 @@ VALID_ASPECT_RATIOS = [
     "4:5", "5:4", "8:1", "9:16", "16:9", "21:9"
 ]
 
-VALID_IMAGE_SIZES = ["1K", "2K", "4K", "0.5K"]
+VALID_IMAGE_SIZES = ["512px", "1K", "2K", "4K"]
 
-DEFAULT_MODEL = "google/gemini-3.1-flash-image-preview"
+DEFAULT_MODEL = "google/gemini-nano-banana-2.1"
 DEFAULT_ENDPOINT = "https://openrouter.ai/api/v1"
 
 # ╔══════════════════════════════════════════════════════════════════╗
@@ -108,7 +112,7 @@ def _generate_image(api_key: str, prompt: str,
         "modalities": ["image", "text"],
         "image_config": {
             "aspect_ratio": aspect_ratio,
-            "image_size": image_size
+            "image_size": "512" if image_size == "512px" else image_size
         }
     }
 
@@ -136,7 +140,10 @@ def _generate_image(api_key: str, prompt: str,
     hb_thread.start()
 
     try:
-        result = requests.post(url, headers=headers, json=payload, timeout=300).json()
+        response = requests.post(url, headers=headers, json=payload, timeout=300)
+        if response.status_code != 200:
+            raise http_error(response, "OpenRouter image generation")
+        result = response.json()
     finally:
         heartbeat_stop.set()
         hb_thread.join(timeout=1)
@@ -172,7 +179,7 @@ def generate(prompt: str,
       OPENROUTER_MODEL (optional override)
     """
     api_key = os.environ.get("OPENROUTER_API_KEY")
-    base_url = os.environ.get("OPENROUTER_BASE_URL")
+    base_url = os.environ.get("OPENROUTER_BASE_URL") or DEFAULT_ENDPOINT
 
     if not api_key:
         raise ValueError(
@@ -184,11 +191,17 @@ def generate(prompt: str,
 
     image_size = normalize_image_size(image_size)
 
-    if aspect_ratio not in VALID_ASPECT_RATIOS:
-        raise ValueError(f"Invalid aspect ratio '{aspect_ratio}'. Valid: {VALID_ASPECT_RATIOS}")
+    requested_ratio = aspect_ratio
+    aspect_ratio = nearest_aspect_ratio(aspect_ratio, VALID_ASPECT_RATIOS)
+    note_aspect_ratio(requested_ratio, aspect_ratio)
 
     if image_size not in VALID_IMAGE_SIZES:
         raise ValueError(f"Invalid image size '{image_size}'. Valid: {VALID_IMAGE_SIZES}")
+
+    if model.strip().lower() == "google/gemini-nano-banana-2.1" and image_size == "512px":
+        raise ValueError(
+            f"Invalid image size '{image_size}' for {model}. Valid: 1K, 2K, 4K."
+        )
 
     last_error = None
     for attempt in range(max_retries + 1):
@@ -198,17 +211,19 @@ def generate(prompt: str,
                                    filename, model, base_url)
         except Exception as e:
             last_error = e
+            if is_permanent_error(e):
+                raise
             if attempt < max_retries and is_rate_limit_error(e):
-                delay = retry_delay(attempt, rate_limited=True)
+                delay = retry_delay(attempt, rate_limited=True, exc=last_error)
                 print(f"\n  [WARN] Rate limit hit (attempt {attempt + 1}/{max_retries + 1}). "
                       f"Waiting {delay}s before retry...")
                 time.sleep(delay)
             elif attempt < max_retries:
-                delay = retry_delay(attempt, rate_limited=False)
+                delay = retry_delay(attempt, rate_limited=False, exc=last_error)
                 print(f"\n  [WARN] Error (attempt {attempt + 1}/{max_retries + 1}): {e}. "
                       f"Retrying in {delay}s...")
                 time.sleep(delay)
             else:
                 break
 
-    raise RuntimeError(f"Failed after {max_retries + 1} attempts. Last error: {last_error}")
+    raise RuntimeError(f"Failed after {max_retries + 1} attempts. Last error: {last_error}") from last_error
