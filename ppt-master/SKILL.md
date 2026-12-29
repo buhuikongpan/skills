@@ -8,6 +8,7 @@ description: >
   redesign, template, fill, or enhance a presentation, PPT, PPTX, slide deck, or
   courseware — including adding narration or animation to one — requests a
   presentation-authored narrated/self-running video, or mentions ppt-master.
+disable-model-invocation: true
 metadata:
   version: "6.10.1"
   copyright: "Copyright (c) 2025-2026 Hugo He"
