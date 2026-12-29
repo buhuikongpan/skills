@@ -32,6 +32,7 @@ git submodule update --init --recursive
 | [git-workflow](git-workflow/SKILL.md) | 分支策略、Conventional Commits、PR / 冲突 / rebase / hooks 协作 |
 | [grilling](grilling/SKILL.md) | 通过连续追问打磨计划、决策或想法 |
 | [grill-me](grill-me/SKILL.md) | 用追问式访谈打磨方案与设计 |
+| [humanizer-zh](humanizer-zh/SKILL.md) | 中文去 AI 味润色：剪掉空话、重复与模板腔，保留事实与作者声音（第三方，上游 [op7418/Humanizer-zh](https://github.com/op7418/Humanizer-zh)，MIT） |
 | [makenew](makenew/SKILL.md) | 从 0 构建中文机械/工程类设计说明书（课程设计说明书等） |
 | [renew-designbook](renew-designbook/SKILL.md) | 设计说明书旧稿重构：公式转 Word 原生、按校模板重排、图号重编、计算链复算 |
 | [resume-writer](resume-writer/SKILL.md) | 简历制作/改写：事实稿 → 浏览器选模板批注 → 导出 PDF |
